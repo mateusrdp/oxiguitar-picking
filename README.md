@@ -1,11 +1,18 @@
 # oxiguitar-picking
 
-Realistic picking support for OxiGuitar
+Realistic picking for OxiGuitar: notes sound as the picking hand plays them, down or up, with a plectrum or the fingers.
 
 Part of [OxiGuitar](https://github.com/mateusrdp/oxiguitar), a free, open-source
 guitar tablature and score viewer, editor and player for Windows, macOS and
-Linux. The user manual and the plugin developer guide live in the
+Linux. The plugin developer guide lives in the
 [OxiGuitar repository](https://github.com/mateusrdp/oxiguitar).
+
+- The Track tab's **Picking** section: **Plectrum** or **Fingerstyle**, per track.
+- With a plectrum the hand swings down on the beat and up off it; fingerstyle, the thumb plays down and the fingers up.
+- A stroke in the same direction as the one before restrikes its ringing string, or glides on to another.
+- The palette's **Downward** and **Upward Pickstroke** and **p**, **i**, **m**, **a** buttons.
+
+It needs OxiGuitar 0.26 or later and a sound plugin that plays how notes are struck, such as [the MIDI plugin](https://github.com/mateusrdp/oxiguitar-midi). The manual is at <https://mateusrdp.github.io/oxiguitar-picking/>, and `docs/design.md` has the decisions.
 
 ## Testing
 

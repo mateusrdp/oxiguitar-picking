@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
+
+// The Track tab's Picking section: Fingerstyle or Plectrum, with no caption
+// (mateusrdp/oxiguitar#353). The plugin sets every property (src/section.rs)
+// and hears the choice.
+
+import { ComboBox } from "std-widgets.slint";
+
+export component PickingSection {
+    in property <[string]> ways;
+    in-out property <int> way;
+    callback way-chosen(int);
+
+    VerticalLayout {
+        ComboBox {
+            model: root.ways;
+            current-index <=> root.way;
+            selected => { root.way-chosen(self.current-index); }
+        }
+    }
+}

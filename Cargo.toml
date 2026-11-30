@@ -1,0 +1,56 @@
+[package]
+name = "oxiguitar-picking-plugin"
+description = "The OxiGuitar picking plugin: notes sound as the picking hand plays them, down or up, with a plectrum or the fingers, chosen in the Track tab."
+version = "0.0.0"
+edition = "2024"
+# Rust from rustup, raised only when something needs it (CONTRIBUTING.md).
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+authors = ["Mateus Rocha de Paula", "The OxiGuitar contributors"]
+repository = "https://github.com/mateusrdp/oxiguitar-picking"
+homepage = "https://github.com/mateusrdp/oxiguitar-picking"
+publish = false
+
+[lib]
+# An ordinary library for tests, and picking.oxp when built with
+# `--features oxp --crate-type cdylib` (build-oxp.sh).
+crate-type = ["lib"]
+
+[features]
+oxp = []
+
+[dependencies]
+# The SDK, from OxiGuitar's repository; nothing of OxiGuitar's is on
+# crates.io. Plugin interface 3.1 (how a note is struck,
+# mateusrdp/oxiguitar#364): until a core release has it, the commit of
+# that pull request. No other library: the picking hand is our own code.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "f5ef95762a621f3160cf2e88db58d1d9e1fcb1c9" }
+
+[dev-dependencies]
+# The contract suite (tests/contract.rs) runs the built .oxp file through
+# OxiGuitar's own plugin host.
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "f5ef95762a621f3160cf2e88db58d1d9e1fcb1c9" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "f5ef95762a621f3160cf2e88db58d1d9e1fcb1c9" }
+
+# Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
+# the two attributes it generates, and nowhere else.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+# Small files. Keep the default `panic = "unwind"`: a panic is then caught
+# and reported as an error instead of closing OxiGuitar.
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+# Its own workspace, wherever the folder is copied.
+[workspace]
