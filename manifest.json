@@ -1,0 +1,102 @@
+{
+  "interface": "3.1",
+  "id": "oxiguitar.picking",
+  "name": "Picking",
+  "version": "0.0.0",
+  "description": "Notes sound as the picking hand plays them: down or up, with a plectrum or the fingers, chosen per track in the Track tab; the palette's pick strokes and right-hand fingers.",
+  "authors": [
+    "Mateus Rocha de Paula",
+    "The OxiGuitar contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/mateusrdp/oxiguitar-picking",
+  "performs": true,
+  "performs_every_beat": true,
+  "tools": [
+    {
+      "id": "pickstroke-down",
+      "name": "Downward Pickstroke",
+      "description": "Marks the caret's beat, or the selected beats, picked down.",
+      "palette": {
+        "section": "Effects",
+        "symbol": "U+E610"
+      }
+    },
+    {
+      "id": "pickstroke-up",
+      "name": "Upward Pickstroke",
+      "description": "Marks the caret's beat, or the selected beats, picked up.",
+      "palette": {
+        "section": "Effects",
+        "symbol": "U+E612"
+      }
+    },
+    {
+      "id": "finger-p",
+      "name": "Thumb (p)",
+      "description": "Marks the note on the caret's string, or the selected notes, played with the thumb.",
+      "palette": {
+        "section": "Effects",
+        "symbol": "U+ED17"
+      }
+    },
+    {
+      "id": "finger-i",
+      "name": "Index Finger (i)",
+      "description": "Marks the note on the caret's string, or the selected notes, played with the index finger.",
+      "palette": {
+        "section": "Effects",
+        "symbol": "U+ED19"
+      }
+    },
+    {
+      "id": "finger-m",
+      "name": "Middle Finger (m)",
+      "description": "Marks the note on the caret's string, or the selected notes, played with the middle finger.",
+      "palette": {
+        "section": "Effects",
+        "symbol": "U+ED1A"
+      }
+    },
+    {
+      "id": "finger-a",
+      "name": "Ring Finger (a)",
+      "description": "Marks the note on the caret's string, or the selected notes, played with the ring finger.",
+      "palette": {
+        "section": "Effects",
+        "symbol": "U+ED1B"
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Picking…",
+      "description": "Tunes the numbers the picking is most sensitive to: the hand's swing, and how each kind of stroke sounds. Kept with Apply or OK, forgotten with Cancel.",
+      "edits": false
+    }
+  ],
+  "ui": "ui/picking.slint",
+  "views": [
+    {
+      "id": "picking",
+      "component": "PickingSection",
+      "place": "track",
+      "title": "Picking",
+      "plays": [
+        "fretted",
+        "fretless"
+      ]
+    },
+    {
+      "id": "settings",
+      "component": "PickingWindow",
+      "place": "window"
+    }
+  ],
+  "services": [
+    {
+      "interface": "picking-sound",
+      "id": "calibration",
+      "name": "Picking sound"
+    }
+  ]
+}
