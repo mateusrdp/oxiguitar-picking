@@ -4,6 +4,8 @@ All notable changes to the picking plugin. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
 ### Added
 
 - **The picking plugin** (mateusrdp/oxiguitar#364): notes sound as the picking hand plays them. The Track tab's **Picking** section chooses **Plectrum** or **Fingerstyle** for a fretted or fretless track (a track nobody set follows its instrument: fingers for the nylon guitar and the fingered bass). With a plectrum the hand swings down on the beat and up off it; fingerstyle, the thumb plays the bass strings down and i, m and a the treble strings up. A stroke in the same direction as the one before restrikes its ringing string (percussive) or glides on to another (smoother). What the score writes always wins.
