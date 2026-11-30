@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-// The Track tab's Picking section: Fingerstyle or Plectrum, with no caption
-// (mateusrdp/oxiguitar#353). The plugin sets every property (src/section.rs)
-// and hears the choice.
+// The Track tab's Picking section, and the plugin's settings window
+// (Plugins > Picking…). The plugin sets every property (src/section.rs,
+// src/window.rs) and hears the choices.
 
-import { ComboBox } from "std-widgets.slint";
+// The Track tab's section: Fingerstyle or Plectrum, with no caption
+// (mateusrdp/oxiguitar#353).
+
+import { Button, ComboBox, Slider } from "std-widgets.slint";
 
 export component PickingSection {
     in property <[string]> ways;
@@ -17,6 +20,105 @@ export component PickingSection {
             model: root.ways;
             current-index <=> root.way;
             selected => { root.way-chosen(self.current-index); }
+        }
+    }
+}
+
+// One number to tune: its name, a slider, and its value as it reads.
+export struct Knob {
+    index: int,
+    title: string,
+    value: float,
+    minimum: float,
+    maximum: float,
+    step: float,
+    shown: string,
+}
+
+component KnobRow {
+    in property <Knob> knob;
+    callback slid(int, float);
+    HorizontalLayout {
+        spacing: 8px;
+        Text {
+            text: root.knob.title;
+            min-width: 140px;
+            vertical-alignment: center;
+        }
+        Slider {
+            minimum: root.knob.minimum;
+            maximum: root.knob.maximum;
+            step: root.knob.step;
+            value: root.knob.value;
+            released(v) => { root.slid(root.knob.index, v); }
+        }
+        Text {
+            text: root.knob.shown;
+            min-width: 64px;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            opacity: 0.7;
+        }
+    }
+}
+
+// Plugins > Picking…: the numbers the picking is most sensitive to
+// (src/calibration.rs). Apply and OK keep them, Cancel forgets what wasn't
+// applied, Defaults sets them back.
+export component PickingWindow inherits Window {
+    title: "Picking";
+    preferred-width: 460px;
+    in property <[Knob]> hand;
+    in property <[Knob]> sound;
+    in property <bool> can-reset;
+    in property <bool> can-apply;
+    callback slid(int, float);
+    callback defaults();
+    callback apply();
+    callback ok();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 6px;
+        Text {
+            text: "The hand";
+            font-weight: 700;
+        }
+        for k in root.hand: KnobRow {
+            knob: k;
+            slid(i, v) => { root.slid(i, v); }
+        }
+        Text {
+            text: "The sound";
+            font-weight: 700;
+        }
+        for k in root.sound: KnobRow {
+            knob: k;
+            slid(i, v) => { root.slid(i, v); }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Button {
+                text: "Defaults";
+                enabled: root.can-reset;
+                clicked => { root.defaults(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Button {
+                text: "Apply";
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.ok(); }
+            }
+            Button {
+                text: "Cancel";
+                clicked => { root.cancel(); }
+            }
         }
     }
 }

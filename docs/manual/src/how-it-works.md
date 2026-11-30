@@ -29,6 +29,10 @@ After the directions are set, each stroke is compared with the one just before i
 
 A rest, or a note that has stopped ringing, breaks the chain. This holds for the fingers too, by their direction: two upward fingers in a row on one ringing string restrike.
 
+## The numbers
+
+Every number above that shapes what you hear (the hand's coarsest swing, how long a note counts as ringing, and the sound plugin's levels, onsets, tone and tick) can be tuned in **Plugins → Picking…** ([How to use it](use-cases.md)). The plugin keeps them in `settings.json` and hands the sound's to the sound plugin through a small service of its own, `picking-sound`, which the MIDI plugin asks each time it gets a song ready to play. A sound plugin that doesn't ask plays its own defaults, and the MIDI plugin's defaults are the same numbers.
+
 ## What is written
 
 OxiGuitar itself reads the marks in the score: pick strokes, the direction of a brush, right-hand fingers, tremolo picking (alternating from its written stroke), a rasgueado's strokes. The plugin never changes those. It only fills in what isn't written, and adds the restrikes and glides.

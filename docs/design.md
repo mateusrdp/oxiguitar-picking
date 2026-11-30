@@ -15,6 +15,14 @@ mateusrdp/oxiguitar#364. How the picking hand strikes the strings, decided per n
 - `realtime::flags::{DOWNSTROKE, UPSTROKE, FINGER, RESTRIKE, GLIDE}` and `flags::finger`, `flags::with_finger`. The timeline sets the written ones; this plugin the rest.
 - The manifest's `performs_every_beat`: `Perform::beats` holds every beat of the track, so the plugin knows where each note falls in its bar (`perform::slots`).
 
+## The calibration (Mateus, 30 Nov 2026)
+
+"A settings page for this plugin (to live in Plugins / Picking...) with the constants to which it's most sensitive", saved in settings.json; the sound's constants tuned there too (his choice over a page in the MIDI plugin).
+
+- `src/calibration.rs`: the knobs (key, name, default, range, step, unit): the hand's `swing` (0 quarter, 1 eighth, 2 sixteenth) and `ringing_ms`; the sound's `upstroke_db`, `upstroke_onset_ms`, `finger_onset_ms`, `thumb_onset_ms`, `tone_hz`, `plectrum_lift_db`, `restrike_pick_db`, `restrike_finger_db`, `tick_ms`, `tick_harmonic`, `glide_db`, `glide_onset_ms`. Kept in the plugin's settings (settings.json, `oxiguitar.picking.calibration`); missing, unreadable or out of range is the default.
+- `src/window.rs`, `PickingWindow`: the tool Picking… (Plugins menu, `edits: false`) opens it; Apply and OK save, Cancel forgets what wasn't applied, Defaults. Saving makes OxiGuitar play the song again and prepare its instruments again (the core counts a performer's settings as sound since #364).
+- **The `picking-sound` service** (interface `picking-sound`, id `calibration`, method `constants`, no input): a JSON object of the sound's keys and values, in dB, ms, Hz and harmonics. The MIDI plugin lists it under `requires`, asks it in each `Prepare`, takes each key it knows within its own ranges, and keeps its defaults (the same numbers) for the rest, or for all when no picking plugin answers.
+
 ## The model
 
 `src/perform.rs`, in four passes over the track's struck notes (picked, not grace notes), gathered into strokes (one visit of a bar, one staff, one place in the bar, every voice):

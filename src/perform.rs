@@ -13,9 +13,9 @@
 //!
 //! - **Plectrum**: the hand swings like a pendulum, down on the beat. In
 //!   each quarter note, on the grid of the shortest note that starts in it
-//!   (an eighth at the coarsest, as the hand keeps moving between quarter
-//!   notes), notes on the even steps are downstrokes and notes on the odd
-//!   steps upstrokes. Eighths and sixteenths alternate, a gallop is played
+//!   (an eighth at the coarsest by default, as the hand keeps moving
+//!   between quarter notes), notes on the even steps are downstrokes and
+//!   notes on the odd steps upstrokes. Eighths and sixteenths alternate, a gallop is played
 //!   down, down-up, quarter notes all down; through a run of triplets the
 //!   hand keeps alternating from one beat to the next. A note off that
 //!   grid goes against the stroke before it.
@@ -27,7 +27,11 @@
 //! - **Restrike and glide**: a stroke that keeps the direction of the one
 //!   just before it lands on its string, still ringing (RESTRIKE,
 //!   percussive), or carries on from another string (GLIDE, smoother). The
-//!   same holds for fingers, by their direction (Mateus, 30 Nov 2026).
+//!   same holds for fingers, by their direction (Mateus, 30 Nov 2026). A
+//!   note still rings if it ends at most 5 ms (by default) before.
+//!
+//! The coarsest grid and the 5 ms are set in Plugins > Picking…
+//! (`calibration`).
 
 use std::collections::HashMap;
 
@@ -35,17 +39,11 @@ use oxiguitar_plugin::api::realtime::{attack, flags};
 use oxiguitar_plugin::score::{Duration, NoteValue, StrokeDirection};
 use oxiguitar_plugin::{InstrumentClass, Perform, PlayedNote};
 
+use crate::calibration::Calibration;
 use crate::settings::{self, Picking};
 
 /// Down or up.
 type Direction = StrokeDirection;
-
-/// How close, in seconds, two times are to be the same: a note that ends
-/// this little before the next stroke still rings into it.
-const TOUCHING: f64 = 0.005;
-
-/// The coarsest grid the hand swings on, in whole notes: an eighth.
-const SWING: f64 = 1.0 / 8.0;
 
 /// The span the pendulum restarts down in, in whole notes: a quarter.
 const PULSE: f64 = 1.0 / 4.0;
@@ -200,10 +198,10 @@ fn strokes(track: &Perform, slots: &HashMap<(u32, u32, u32, u32), Slot>) -> Vec<
 }
 
 /// The pendulum's grid in a quarter note whose strokes are `slots`, from
-/// its start `from`: the shortest note's value, an eighth at the coarsest,
+/// its start `from`: the shortest note's value, `swing` at the coarsest,
 /// or the shortest itself when the notes don't fall on that. `None` when
 /// they fall on neither.
-fn grid(slots: &[Slot], from: f64) -> Option<f64> {
+fn grid(slots: &[Slot], from: f64, swing: f64) -> Option<f64> {
     let shortest = slots.iter().map(|s| s.len).fold(f64::INFINITY, f64::min);
     if !shortest.is_finite() || shortest <= 0.0 {
         return None;
@@ -214,7 +212,7 @@ fn grid(slots: &[Slot], from: f64) -> Option<f64> {
             (steps - steps.round()).abs() < 1e-6
         })
     };
-    [shortest.min(SWING), shortest].into_iter().find(|g| on(*g))
+    [shortest.min(swing), shortest].into_iter().find(|g| on(*g))
 }
 
 /// The quarter note a place in a bar is in.
@@ -243,7 +241,7 @@ impl Swing {
 
 /// The plectrum's direction for each stroke: as written, or as the
 /// pendulum swings.
-fn pendulum(strokes: &[Stroke], written: &[Option<Direction>]) -> Vec<Direction> {
+fn pendulum(strokes: &[Stroke], written: &[Option<Direction>], coarsest: f64) -> Vec<Direction> {
     let mut out: Vec<Direction> = Vec::with_capacity(strokes.len());
     let mut swing: Option<Swing> = None;
     for (k, s) in strokes.iter().enumerate() {
@@ -270,7 +268,7 @@ fn pendulum(strokes: &[Stroke], written: &[Option<Direction>]) -> Vec<Direction>
                         let mut next = Swing {
                             key,
                             from,
-                            grid: grid(&mine, from),
+                            grid: grid(&mine, from, coarsest),
                             first: Direction::Down,
                         };
                         // Down on the beat, but through triplets the hand
@@ -344,7 +342,8 @@ fn fingers(
 }
 
 /// The track's notes as the picking hand plays them.
-pub fn perform(track: &Perform) -> Vec<PlayedNote> {
+pub fn perform(track: &Perform, calibration: &Calibration) -> Vec<PlayedNote> {
+    let touching = calibration.ringing();
     let mut notes = track.notes.clone();
     if !matches!(
         track.class,
@@ -366,7 +365,7 @@ pub fn perform(track: &Perform) -> Vec<PlayedNote> {
     if picking == Picking::Fingerstyle {
         let mut lone: Option<(u8, f64)> = None;
         for s in &strokes {
-            let rings = |until: f64| until >= s.start - TOUCHING;
+            let rings = |until: f64| until >= s.start - touching;
             let before = lone.filter(|(_, until)| rings(*until)).map(|(f, _)| f);
             let f = fingers(&mut notes, &s.notes, strings(s.staff), before);
             let until = s
@@ -384,7 +383,7 @@ pub fn perform(track: &Perform) -> Vec<PlayedNote> {
         .map(|s| s.notes.iter().find_map(|&i| direction(notes[i].flags)))
         .collect();
     let swung = match picking {
-        Picking::Plectrum => pendulum(&strokes, &written),
+        Picking::Plectrum => pendulum(&strokes, &written, calibration.swing()),
         Picking::Fingerstyle => written
             .iter()
             .map(|d| d.unwrap_or(Direction::Down))
@@ -413,7 +412,7 @@ pub fn perform(track: &Perform) -> Vec<PlayedNote> {
                 .notes
                 .iter()
                 .map(|&j| &notes[j])
-                .filter(|o| direction(o.flags) == d && o.end >= now.start - TOUCHING)
+                .filter(|o| direction(o.flags) == d && o.end >= now.start - touching)
                 .collect();
             let n = &notes[i];
             let bit = if same
@@ -508,6 +507,11 @@ mod tests {
         }
     }
 
+    /// `perform` with the default calibration.
+    fn play(track: &Perform) -> Vec<PlayedNote> {
+        perform(track, &Calibration::default())
+    }
+
     const PLECTRUM: &str = r#"{"picking": "plectrum"}"#;
     const FINGERS: &str = r#"{"picking": "fingerstyle"}"#;
 
@@ -557,22 +561,39 @@ mod tests {
         // Eighths alternate; on one string each stroke changes direction,
         // so nothing restrikes.
         let eighths = track(&[(e(), 3), (e(), 3), (e(), 3), (e(), 3)], PLECTRUM, 29);
-        assert_eq!(strokes_of(&perform(&eighths)), "D U D U");
+        assert_eq!(strokes_of(&play(&eighths)), "D U D U");
         // Quarter notes are all down: each lands on its string still
         // ringing.
         let quarters = track(&[(q(), 3), (q(), 3), (q(), 2)], PLECTRUM, 29);
-        assert_eq!(strokes_of(&perform(&quarters)), "D D! D~");
+        assert_eq!(strokes_of(&play(&quarters)), "D D! D~");
         // A gallop: an eighth and two sixteenths.
         let gallop = track(
             &[(e(), 6), (s(), 6), (s(), 6), (e(), 6), (s(), 6), (s(), 6)],
             PLECTRUM,
             29,
         );
-        assert_eq!(strokes_of(&perform(&gallop)), "D D! U D D! U");
+        assert_eq!(strokes_of(&play(&gallop)), "D D! U D D! U");
         // A dotted eighth and a sixteenth, then a rest and an offbeat.
         let dotted = duration(NoteValue::Eighth, 1, None);
         let swing = track(&[(dotted, 2), (s(), 2), (e(), 0), (e(), 2)], PLECTRUM, 29);
-        assert_eq!(strokes_of(&perform(&swing)), "D U U");
+        assert_eq!(strokes_of(&play(&swing)), "D U U");
+    }
+
+    #[test]
+    fn the_calibration_sets_the_coarsest_swing_and_how_long_a_note_rings() {
+        let quarters = track(&[(q(), 3), (q(), 3), (q(), 3)], PLECTRUM, 29);
+        let hand = |swing: f64, ringing_ms: f64| {
+            let c = Calibration::default().with(0, swing).unwrap();
+            c.with(1, ringing_ms).unwrap()
+        };
+        // Swinging at most a quarter, quarter notes alternate.
+        assert_eq!(strokes_of(&perform(&quarters, &hand(0.0, 5.0))), "D U D");
+        // A note cut 10 ms short rings into the next only with a wider
+        // window.
+        let mut cut = track(&[(q(), 3), (q(), 3)], PLECTRUM, 29);
+        cut.notes[0].end -= 0.01;
+        assert_eq!(strokes_of(&perform(&cut, &hand(1.0, 5.0))), "D D");
+        assert_eq!(strokes_of(&perform(&cut, &hand(1.0, 20.0))), "D D!");
     }
 
     #[test]
@@ -590,7 +611,7 @@ mod tests {
             PLECTRUM,
             29,
         );
-        assert_eq!(strokes_of(&perform(&triplets)), "D U D U D U");
+        assert_eq!(strokes_of(&play(&triplets)), "D U D U D U");
     }
 
     #[test]
@@ -598,7 +619,7 @@ mod tests {
         let mut t = track(&[(e(), 3), (e(), 3), (e(), 3)], PLECTRUM, 29);
         t.notes[0].flags = flags::UPSTROKE;
         t.notes[1].flags = flags::UPSTROKE;
-        assert_eq!(strokes_of(&perform(&t)), "U U! D");
+        assert_eq!(strokes_of(&play(&t)), "U U! D");
     }
 
     #[test]
@@ -606,14 +627,14 @@ mod tests {
         // A bass note, then treble notes on one string: p, then i and m in
         // turn, all up, so each lands on the ringing string.
         let t = track(&[(e(), 6), (e(), 1), (e(), 1), (e(), 1)], FINGERS, 29);
-        let played = perform(&t);
+        let played = play(&t);
         assert_eq!(strokes_of(&played), "D U U! U!");
         let fingers: Vec<Option<u8>> = played.iter().map(|n| flags::finger(n.flags)).collect();
         assert_eq!(fingers, [Some(0), Some(1), Some(2), Some(1)]);
         // A written finger wins.
         let mut t = track(&[(e(), 2)], FINGERS, 29);
         t.notes[0].flags = flags::with_finger(0, Some(0));
-        assert_eq!(strokes_of(&perform(&t)), "D");
+        assert_eq!(strokes_of(&play(&t)), "D");
     }
 
     #[test]
@@ -625,7 +646,7 @@ mod tests {
             n.start += 0.001 * f64::from(string);
             t.notes.push(n);
         }
-        let played = perform(&t);
+        let played = play(&t);
         let by_string: Vec<(u8, Option<u8>)> = played
             .iter()
             .map(|n| (n.string, flags::finger(n.flags)))
@@ -636,25 +657,25 @@ mod tests {
         );
         // With a plectrum, the whole chord goes down.
         t.settings = PLECTRUM.into();
-        assert_eq!(strokes_of(&perform(&t)), "D D D D");
+        assert_eq!(strokes_of(&play(&t)), "D D D D");
     }
 
     #[test]
     fn nylon_guitars_default_to_fingers_and_other_classes_are_left_alone() {
         let t = track(&[(e(), 1)], "{}", 24);
-        assert_eq!(flags::finger(perform(&t)[0].flags), Some(1));
+        assert_eq!(flags::finger(play(&t)[0].flags), Some(1));
         let t = track(&[(e(), 1)], "{}", 29);
-        assert_eq!(flags::finger(perform(&t)[0].flags), None);
+        assert_eq!(flags::finger(play(&t)[0].flags), None);
         let mut t = track(&[(e(), 1)], PLECTRUM, 0);
         t.class = InstrumentClass::Keyboard;
-        assert_eq!(perform(&t), t.notes);
+        assert_eq!(play(&t), t.notes);
     }
 
     #[test]
     fn notes_not_picked_and_rests_break_nothing() {
         let mut t = track(&[(e(), 3), (e(), 3), (e(), 0), (e(), 3)], PLECTRUM, 29);
         t.notes[1].attack = attack::LEGATO;
-        let played = perform(&t);
+        let played = play(&t);
         // The hammer-on takes no stroke; the offbeat after the rest is up,
         // with nothing ringing into it.
         assert_eq!(direction(played[1].flags), None);

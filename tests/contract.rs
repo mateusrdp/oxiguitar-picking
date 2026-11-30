@@ -114,3 +114,42 @@ fn the_host_plays_a_track_as_it_is_picked() {
     assert!(fingered[1..].iter().all(|f| f & flags::RESTRIKE != 0));
     let _ = std::fs::remove_dir_all(&scratch);
 }
+
+/// The calibration lives in settings.json under the plugin's id, and its
+/// sound's numbers reach an instrument through the `picking-sound`
+/// service.
+#[test]
+fn the_calibration_in_settings_json_reaches_the_instrument_through_the_service() {
+    use oxiguitar_host::Settings;
+
+    let scratch = std::env::temp_dir().join(format!(
+        "oxiguitar-picking-calibration-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&scratch);
+    std::fs::create_dir_all(&scratch).unwrap();
+    std::fs::copy(ours(), scratch.join("picking.oxp")).unwrap();
+    let file = scratch.join("settings.json");
+    std::fs::write(
+        &file,
+        r#"{"oxiguitar.picking": {"calibration": {"upstroke_db": -4, "tick_ms": 2}}}"#,
+    )
+    .unwrap();
+    let shared = SharedSettings::new(Settings::load(&file).unwrap(), Some(file.clone()));
+    let plugins = Plugins::discover(
+        std::slice::from_ref(&scratch),
+        shared,
+        "x11",
+        Arc::new(Unheard),
+    );
+    let answer = plugins
+        .call_service("picking-sound", "constants", b"")
+        .unwrap();
+    let sound: oxiguitar_plugin::serde_json::Map<String, oxiguitar_plugin::serde_json::Value> =
+        oxiguitar_plugin::serde_json::from_slice(&answer).unwrap();
+    assert_eq!(sound["upstroke_db"], -4.0);
+    assert_eq!(sound["tick_ms"], 2.0);
+    assert_eq!(sound["glide_db"], -0.5, "not set: the default");
+    assert!(!sound.contains_key("swing"), "the hand's own stay home");
+    let _ = std::fs::remove_dir_all(&scratch);
+}
