@@ -24,13 +24,13 @@ oxp = []
 # crates.io. Plugin interface 3.1 (how a note is struck,
 # mateusrdp/oxiguitar#364): until a core release has it, the commit of
 # that pull request. No other library: the picking hand is our own code.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "5606d9af038d279533295508abd952f0bfa25387" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.26.0" }
 
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "5606d9af038d279533295508abd952f0bfa25387" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "5606d9af038d279533295508abd952f0bfa25387" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.26.0" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.26.0" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.
