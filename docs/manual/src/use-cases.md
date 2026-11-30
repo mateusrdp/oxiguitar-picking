@@ -1,0 +1,40 @@
+# How to use it
+
+## Choose how a track is picked
+
+1. Select a guitar or bass track and open the **Track** tab.
+2. In the **Picking** section, pick **Plectrum** or **Fingerstyle**.
+
+A track nobody has set plays the way its sound was recorded: Fingerstyle for a nylon-string guitar and a fingered bass, Plectrum for everything else. The choice is saved with the song, beside the score file.
+
+## Write a stroke or a finger
+
+The palette's **Effects** group has six buttons from this plugin:
+
+| Button | What it writes |
+| --- | --- |
+| Downward Pickstroke | The beat is picked down |
+| Upward Pickstroke | The beat is picked up |
+| p, i, m, a | The note is played with the thumb, index, middle or ring finger |
+
+Each works on the caret's beat (a stroke) or the note on the caret's string (a finger), or on everything you have selected. Pressed again, the mark comes off. Shift + D and Shift + U also write pick strokes, and the Note tab picks any finger, without this plugin.
+
+What you write is always played as written. The rest the plugin works out.
+
+## Tune how it sounds
+
+**Plugins → Picking…** opens a window with a slider for each of the numbers the picking is most sensitive to, so you can tune it by ear:
+
+| Under | Slider | What it sets | Default |
+| --- | --- | --- | --- |
+| The hand | Coarsest swing | The longest step the picking hand swings in: a quarter (quarter notes alternate), an eighth, or a sixteenth | Eighth |
+| | Still ringing within | How long before a stroke a note may end and still count as ringing into it (for restrikes and glides) | 5 ms |
+| The sound | Upstroke level, Upstroke onset | How much softer an upstroke is, and how long its start takes to rise | −1.5 dB, 1.5 ms |
+| | Finger onset, Thumb onset | How long a finger's and the thumb's start take to rise, on a set recorded with a pick | 2.5 ms, 4 ms |
+| | Tone from | Where the fingers' rounder tone and a pick's brighter one start | 2.5 kHz |
+| | Plectrum lift | How much brighter a pick is on a set recorded with the fingers | 4 dB |
+| | Pick's tick, Finger's tick | How loud a restrike's tick is, against what was ringing | −12 dB, −20 dB |
+| | Tick's fall, Tick's pitch | How fast the tick dies away, and how high it is (in harmonics of the note) | 0.8 ms, ×8 |
+| | Glide level, Glide onset | How much softer and smoother a glide is | −0.5 dB, 1 ms |
+
+**Apply** keeps them and leaves the window open, so you can press Play and listen; **OK** keeps them and closes it; **Cancel** forgets what you didn't apply; **Defaults** sets every slider back. They're saved in OxiGuitar's `settings.json`, under `oxiguitar.picking`, and the song plays with them from the next Play. The sound's numbers are played by the sound plugin: the MIDI plugin reads them each time it gets a song ready.

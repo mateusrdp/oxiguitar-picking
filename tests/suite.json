@@ -1,5 +1,6 @@
 {
   "repository": "mateusrdp/oxiguitar-picking",
-  "plugins": [],
-  "stages": []
+  "plugins": [
+    {"name": "picking", "package": "oxiguitar-picking-plugin", "library": "oxiguitar_picking_plugin"}
+  ]
 }
