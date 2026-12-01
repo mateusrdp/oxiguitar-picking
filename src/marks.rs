@@ -36,7 +36,7 @@ impl Mark {
     ];
 
     /// The change's name, for Undo.
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Mark::Stroke(StrokeDirection::Down) => "Downward Pickstroke",
             Mark::Stroke(StrokeDirection::Up) => "Upward Pickstroke",
@@ -46,7 +46,7 @@ impl Mark {
 }
 
 /// A beat's place: track, staff, bar, voice, beat.
-type Place = [usize; 5];
+pub(crate) type Place = [usize; 5];
 
 /// The beats `selection` covers that hold notes, with the caret's string
 /// (0 for none, or for a selection of beats).
@@ -118,7 +118,7 @@ fn places(score: &Score, selection: &Selection) -> (Vec<Place>, u8) {
     (out, string)
 }
 
-fn beat_at(score: &Score, [t, s, bar, v, b]: Place) -> Option<&Beat> {
+pub(crate) fn beat_at(score: &Score, [t, s, bar, v, b]: Place) -> Option<&Beat> {
     score
         .tracks
         .get(t)?
@@ -132,7 +132,7 @@ fn beat_at(score: &Score, [t, s, bar, v, b]: Place) -> Option<&Beat> {
         .get(b)
 }
 
-fn beat_at_mut(score: &mut Score, [t, s, bar, v, b]: Place) -> Option<&mut Beat> {
+pub(crate) fn beat_at_mut(score: &mut Score, [t, s, bar, v, b]: Place) -> Option<&mut Beat> {
     score
         .tracks
         .get_mut(t)?
@@ -213,7 +213,12 @@ impl MarkTool {
 }
 
 impl Tool for MarkTool {
-    fn run(&self, _options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+    /// From the palette, a switch at the caret or the selection; run as
+    /// told, set where the options say (`crate::automation::mark`).
+    fn run(&self, options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+        if let Some(options) = options {
+            return crate::automation::mark(&self.host, self.mark, options);
+        }
         let Some((revision, mut score)) = self.host.score()? else {
             return Ok("No score is open.".into());
         };

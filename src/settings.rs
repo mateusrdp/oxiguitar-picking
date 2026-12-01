@@ -76,6 +76,12 @@ pub fn of_track(settings: &str, program: u8) -> Picking {
         .unwrap_or_else(|| Picking::for_program(program))
 }
 
+/// Takes the choice out of `map`, so the track follows its instrument
+/// again; whatever else it holds stays.
+pub fn forget(map: &mut Map<String, Value>) {
+    map.remove(KEY);
+}
+
 /// Writes `picking` into `map`, keeping whatever else it holds.
 pub fn write(map: &mut Map<String, Value>, picking: Picking) {
     map.insert(KEY.into(), Value::String(picking.key().into()));
