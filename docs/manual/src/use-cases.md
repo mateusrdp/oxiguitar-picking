@@ -21,6 +21,10 @@ Each works on the caret's beat (a stroke) or the note on the caret's string (a f
 
 What you write is always played as written. The rest the plugin works out.
 
+## Let another plugin do it
+
+Other plugins, such as the AI assistant, can do all of this for you through the plugin's tools: "pick the whole riff down", "play the classical guitar fingerstyle", "thumb on every note of the sixth string". They change exactly what the palette, the Track tab and Picking… change, and Edit, Undo takes each change to the song back. A stroke or a finger they put stays put when asked again; asked to take one off, they take only that one.
+
 ## Tune how it sounds
 
 **Plugins → Picking…** opens a window with a slider for each of the numbers the picking is most sensitive to, so you can tune it by ear:

@@ -4,6 +4,10 @@ All notable changes to the picking plugin. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+### Added
+
+- **Automation** (mateusrdp/oxiguitar-ai#26): other plugins (such as the AI assistant) and OxiGuitar's command line run the plugin's tools with options, without a window. The six palette tools set (rather than switch) a stroke or a finger on the beats they name, a finger only on the strings named; a new `track` tool, in no menu, sets a track's picking to Plectrum, Fingerstyle or back to its instrument's; Picking… sets any of its knobs, or all back to their defaults. Places are named as the core's tools name them: a track by number, name or "all", bars, beats and a voice, or the selection. Each change to a song is one step Undo takes back. Needs OxiGuitar with plugin interface 3.2 (the SDK is pinned to mateusrdp/oxiguitar#373's commit until its release).
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

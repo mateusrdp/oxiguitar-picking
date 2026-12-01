@@ -23,6 +23,7 @@ use oxiguitar_plugin::{
     Error, Host, Perform, Performer, PlayedNote, Plugin, Service, Tool, TrackView, Ui, Value,
 };
 
+pub mod automation;
 pub mod calibration;
 pub mod marks;
 pub mod perform;
@@ -43,6 +44,7 @@ pub struct PickingPlugin {
     section: section::Section,
     tools: Vec<(&'static str, marks::MarkTool)>,
     settings: window::SettingsTool,
+    track: automation::TrackTool,
 }
 
 impl Plugin for PickingPlugin {
@@ -56,6 +58,7 @@ impl Plugin for PickingPlugin {
                 calibrations: Arc::new(window::Calibrations::new(&host)),
                 host: host.clone(),
             },
+            track: automation::TrackTool { host: host.clone() },
             section: section::Section::new(host),
         })
     }
@@ -63,6 +66,9 @@ impl Plugin for PickingPlugin {
     fn tool(&self, id: &str) -> Option<&dyn Tool> {
         if id == window::WINDOW {
             return Some(&self.settings);
+        }
+        if id == "track" {
+            return Some(&self.track);
         }
         self.tools
             .iter()
