@@ -1,8 +1,8 @@
 {
-  "interface": "3.1",
+  "interface": "3.2",
   "id": "oxiguitar.picking",
   "name": "Picking",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Notes sound as the picking hand plays them: down or up, with a plectrum or the fingers, chosen per track in the Track tab; the palette's pick strokes and right-hand fingers.",
   "authors": [
     "Mateus Rocha de Paula",
@@ -20,6 +20,47 @@
       "palette": {
         "section": "Effects",
         "symbol": "U+E610"
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "type": "object",
+            "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent",
+            "properties": {
+              "track": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "bars": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "beats": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "voice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "additionalProperties": false
+          },
+          "on": {
+            "type": "boolean",
+            "default": true,
+            "description": "true puts the stroke where it isn't, false takes it off where it is"
+          }
+        }
       }
     },
     {
@@ -29,6 +70,47 @@
       "palette": {
         "section": "Effects",
         "symbol": "U+E612"
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "type": "object",
+            "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent",
+            "properties": {
+              "track": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "bars": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "beats": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "voice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "additionalProperties": false
+          },
+          "on": {
+            "type": "boolean",
+            "default": true,
+            "description": "true puts the stroke where it isn't, false takes it off where it is"
+          }
+        }
       }
     },
     {
@@ -38,6 +120,56 @@
       "palette": {
         "section": "Effects",
         "symbol": "U+ED17"
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "type": "object",
+            "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent",
+            "properties": {
+              "track": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "bars": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "beats": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "voice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "additionalProperties": false
+          },
+          "on": {
+            "type": "boolean",
+            "default": true,
+            "description": "true puts the finger where it isn't, false takes it off where it is"
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "description": "Only the notes on these strings, from 1, the highest; every note of the beats when absent"
+          }
+        }
       }
     },
     {
@@ -47,6 +179,56 @@
       "palette": {
         "section": "Effects",
         "symbol": "U+ED19"
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "type": "object",
+            "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent",
+            "properties": {
+              "track": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "bars": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "beats": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "voice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "additionalProperties": false
+          },
+          "on": {
+            "type": "boolean",
+            "default": true,
+            "description": "true puts the finger where it isn't, false takes it off where it is"
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "description": "Only the notes on these strings, from 1, the highest; every note of the beats when absent"
+          }
+        }
       }
     },
     {
@@ -56,6 +238,56 @@
       "palette": {
         "section": "Effects",
         "symbol": "U+ED1A"
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "type": "object",
+            "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent",
+            "properties": {
+              "track": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "bars": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "beats": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "voice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "additionalProperties": false
+          },
+          "on": {
+            "type": "boolean",
+            "default": true,
+            "description": "true puts the finger where it isn't, false takes it off where it is"
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "description": "Only the notes on these strings, from 1, the highest; every note of the beats when absent"
+          }
+        }
       }
     },
     {
@@ -65,13 +297,188 @@
       "palette": {
         "section": "Effects",
         "symbol": "U+ED1B"
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "type": "object",
+            "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent",
+            "properties": {
+              "track": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "bars": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "beats": {
+                "type": [
+                  "integer",
+                  "array"
+                ]
+              },
+              "voice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "additionalProperties": false
+          },
+          "on": {
+            "type": "boolean",
+            "default": true,
+            "description": "true puts the finger where it isn't, false takes it off where it is"
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "description": "Only the notes on these strings, from 1, the highest; every note of the beats when absent"
+          }
+        }
+      }
+    },
+    {
+      "id": "track",
+      "name": "Track Picking",
+      "description": "Automation: sets how a track is picked, as the Track tab's Picking section does: Plectrum, Fingerstyle, or auto (as its instrument is played).",
+      "hidden": true,
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "picking"
+        ],
+        "properties": {
+          "track": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The track: its number from 1, its name, or \"all\"; the caret's when absent"
+          },
+          "picking": {
+            "type": "string",
+            "enum": [
+              "plectrum",
+              "fingerstyle",
+              "auto"
+            ]
+          }
+        }
       }
     },
     {
       "id": "settings",
       "name": "Picking…",
       "description": "Tunes the numbers the picking is most sensitive to: the hand's swing, and how each kind of stroke sounds. Kept with Apply or OK, forgotten with Cancel.",
-      "edits": false
+      "edits": false,
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "swing": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "Coarsest swing (default 1)"
+          },
+          "ringing_ms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "Still ringing within (default 5)"
+          },
+          "upstroke_db": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 0,
+            "description": "Upstroke level (default -1.5)"
+          },
+          "upstroke_onset_ms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Upstroke onset (default 1.5)"
+          },
+          "finger_onset_ms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Finger onset (default 2.5)"
+          },
+          "thumb_onset_ms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Thumb onset (default 4)"
+          },
+          "tone_hz": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 8000,
+            "description": "Tone from (default 2500)"
+          },
+          "plectrum_lift_db": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 12,
+            "description": "Plectrum lift (default 4)"
+          },
+          "restrike_pick_db": {
+            "type": "number",
+            "minimum": -40,
+            "maximum": 0,
+            "description": "Pick's tick (default -12)"
+          },
+          "restrike_finger_db": {
+            "type": "number",
+            "minimum": -40,
+            "maximum": 0,
+            "description": "Finger's tick (default -20)"
+          },
+          "tick_ms": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 5,
+            "description": "Tick's fall (default 0.8)"
+          },
+          "tick_harmonic": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 16,
+            "description": "Tick's pitch (default 8)"
+          },
+          "glide_db": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 0,
+            "description": "Glide level (default -0.5)"
+          },
+          "glide_onset_ms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Glide onset (default 1)"
+          },
+          "defaults": {
+            "type": "boolean",
+            "description": "true: every knob back to its default first"
+          }
+        }
+      }
     }
   ],
   "ui": "ui/picking.slint",

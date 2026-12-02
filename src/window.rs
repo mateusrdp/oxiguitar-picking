@@ -48,6 +48,20 @@ impl Calibrations {
     pub fn kept(&self) -> Calibration {
         self.state().kept
     }
+
+    /// Keeps `c` in the plugin's settings as the calibration the song
+    /// plays. Saved, every track is played again with it, and instruments
+    /// are prepared again, asking the service anew.
+    pub fn keep(&self, host: &Host, c: Calibration) -> Result<(), Error> {
+        if c == self.kept() {
+            return Ok(());
+        }
+        let mut map = host.settings().unwrap_or_default();
+        c.write(&mut map);
+        host.set_settings(&map)?;
+        self.state().kept = c;
+        Ok(())
+    }
 }
 
 /// One slider's row, as the window's `Knob` struct.
@@ -107,7 +121,12 @@ pub struct SettingsTool {
 }
 
 impl Tool for SettingsTool {
-    fn run(&self, _options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+    /// From its menu, the window; run as told, the knobs given
+    /// (`crate::automation::calibrate`).
+    fn run(&self, options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+        if let Some(options) = options {
+            return crate::automation::calibrate(&self.host, &self.calibrations, options);
+        }
         let kept = {
             let mut s = self.calibrations.state();
             s.draft = Some(s.kept);
@@ -147,13 +166,8 @@ impl SettingsTool {
         let Some(draft) = draft else {
             return Ok(());
         };
-        if keep && draft != self.calibrations.kept() {
-            let mut map = self.host.settings().unwrap_or_default();
-            draft.write(&mut map);
-            // Saved, every track is played again with it, and instruments
-            // are prepared again, asking the service anew.
-            self.host.set_settings(&map)?;
-            self.calibrations.state().kept = draft;
+        if keep {
+            self.calibrations.keep(&self.host, draft)?;
         }
         if !close {
             self.host.set_view(WINDOW, properties(&draft, &draft))?;

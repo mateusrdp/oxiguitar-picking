@@ -1,7 +1,7 @@
 [package]
 name = "oxiguitar-picking-plugin"
 description = "The OxiGuitar picking plugin: notes sound as the picking hand plays them, down or up, with a plectrum or the fingers, chosen in the Track tab."
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 # Rust from rustup, raised only when something needs it (CONTRIBUTING.md).
 rust-version = "1.99"
@@ -21,16 +21,17 @@ oxp = []
 
 [dependencies]
 # The SDK, from OxiGuitar's repository; nothing of OxiGuitar's is on
-# crates.io. Plugin interface 3.1 (how a note is struck,
-# mateusrdp/oxiguitar#364): until a core release has it, the commit of
-# that pull request. No other library: the picking hand is our own code.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.26.0" }
+# crates.io. Plugin interface 3.2 (hidden tools, a plugin's settings of
+# any track and the automation helpers, mateusrdp/oxiguitar#373): until a
+# core release has it, the commit of that pull request. No other library:
+# the picking hand is our own code.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
 
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.26.0" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.26.0" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.

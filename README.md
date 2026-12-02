@@ -12,8 +12,9 @@ Linux. The plugin developer guide lives in the
 - A stroke in the same direction as the one before restrikes its ringing string, or glides on to another.
 - The palette's **Downward** and **Upward Pickstroke** and **p**, **i**, **m**, **a** buttons.
 - **Plugins → Picking…**: the numbers it is most sensitive to, tuned by ear and kept in `settings.json`.
+- **Automation**: other plugins and OxiGuitar's command line run the same tools with options, without a window: strokes and fingers on the beats and strings they name, a track's picking (a `track` tool in no menu), the knobs.
 
-It needs OxiGuitar 0.26 or later and a sound plugin that plays how notes are struck, such as [the MIDI plugin](https://github.com/mateusrdp/oxiguitar-midi). The manual is at <https://mateusrdp.github.io/oxiguitar-picking/>, and `docs/design.md` has the decisions.
+It needs OxiGuitar 0.27 or later (plugin interface 3.2) and a sound plugin that plays how notes are struck, such as [the MIDI plugin](https://github.com/mateusrdp/oxiguitar-midi). The manual is at <https://mateusrdp.github.io/oxiguitar-picking/>, and `docs/design.md` has the decisions.
 
 ## Testing
 
