@@ -12,6 +12,9 @@
 //!   (`ui/picking.slint`).
 //! - `perform` decides how each note is struck, and tells the instrument
 //!   through the notes' flags; the MIDI plugin plays it.
+//! - `recommend` is Tools > Recommend Picking Directions…: a stroke for
+//!   every note by a strategy (alternate, inside or outside sweep
+//!   picking, fingerstyle), kept per note (`RecommendWindow`).
 //! - `calibration` is the numbers it is most sensitive to, the hand's and
 //!   the sound's, tuned in `window` (Plugins > Picking…) and kept in
 //!   settings.json; the sound's reach the instrument through the
@@ -27,9 +30,13 @@ pub mod automation;
 pub mod calibration;
 pub mod marks;
 pub mod perform;
+pub mod recommend;
 pub mod section;
 pub mod settings;
 pub mod window;
+
+/// The plugin's id, under which it keeps its data on notes.
+pub const ID: &str = "oxiguitar.picking";
 
 /// The Track tab's section's id in the manifest: a view and a track
 /// section.
@@ -45,17 +52,24 @@ pub struct PickingPlugin {
     tools: Vec<(&'static str, marks::MarkTool)>,
     settings: window::SettingsTool,
     track: automation::TrackTool,
+    recommend: recommend::RecommendTool,
 }
 
 impl Plugin for PickingPlugin {
     fn start(host: Host) -> Result<PickingPlugin, Error> {
+        let calibrations = Arc::new(window::Calibrations::new(&host));
         Ok(PickingPlugin {
             tools: marks::Mark::ALL
                 .iter()
                 .map(|(id, mark)| (*id, marks::MarkTool::new(host.clone(), *mark)))
                 .collect(),
+            recommend: recommend::RecommendTool {
+                host: host.clone(),
+                calibrations: calibrations.clone(),
+                open: std::sync::Mutex::new(None),
+            },
             settings: window::SettingsTool {
-                calibrations: Arc::new(window::Calibrations::new(&host)),
+                calibrations,
                 host: host.clone(),
             },
             track: automation::TrackTool { host: host.clone() },
@@ -69,6 +83,9 @@ impl Plugin for PickingPlugin {
         }
         if id == "track" {
             return Some(&self.track);
+        }
+        if id == recommend::WINDOW {
+            return Some(&self.recommend);
         }
         self.tools
             .iter()
@@ -104,6 +121,17 @@ impl Ui for PickingPlugin {
             }
             (window::WINDOW, "apply") => self.settings.finish(true, false),
             (window::WINDOW, _) => self.settings.on(callback, &args),
+            (recommend::WINDOW, "ok" | "cancel") => {
+                // The window closes first: the report goes to the footer.
+                self.recommend.host.close_view(view)?;
+                if let Some(report) = self.recommend.finish(callback == "ok")? {
+                    self.recommend
+                        .host
+                        .notify(oxiguitar_plugin::Level::Info, report);
+                }
+                Ok(())
+            }
+            (recommend::WINDOW, _) => self.recommend.on(callback, &args),
             _ => Ok(()),
         }
     }
@@ -111,6 +139,7 @@ impl Ui for PickingPlugin {
     fn closed(&self, view: &str, _accepted: bool) -> Result<(), Error> {
         match view {
             window::WINDOW => self.settings.finish(false, true),
+            recommend::WINDOW => self.recommend.finish(false).map(|_| ()),
             _ => Ok(()),
         }
     }
@@ -164,5 +193,28 @@ mod tests {
             .collect();
         let ours: Vec<&str> = marks::Mark::ALL.iter().map(|(id, _)| *id).collect();
         assert_eq!(ids, ours);
+    }
+
+    /// The file compiles as OxiGuitar compiles it, with every property and
+    /// callback the Recommend Picking Directions window uses.
+    #[test]
+    fn the_slint_file_has_what_the_recommend_window_sets_and_hears() {
+        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/picking.slint");
+        let compiled = oxiguitar_plugin_test::compile_ui_file(&file).unwrap();
+        let window = compiled
+            .components
+            .into_iter()
+            .find(|c| c.name == "RecommendWindow")
+            .unwrap();
+        let choice = recommend::Choice {
+            strategy: recommend::Strategy::Alternate,
+            selected: false,
+        };
+        for (name, _) in recommend::properties(choice) {
+            assert!(window.properties.contains(&name), "{name}");
+        }
+        for name in ["strategy-chosen", "selected-toggled", "ok", "cancel"] {
+            assert!(window.callbacks.iter().any(|c| c == name), "{name}");
+        }
     }
 }

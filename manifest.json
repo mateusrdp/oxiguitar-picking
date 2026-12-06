@@ -479,6 +479,36 @@
           }
         }
       }
+    },
+    {
+      "id": "recommend",
+      "name": "Recommend Picking Directions…",
+      "description": "Gives every note of the track, or of the selection, a pick stroke by a strategy: alternate picking, inside or outside sweep picking, or fingerstyle.",
+      "menu": "Tools",
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "strategy"
+        ],
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "alternate",
+              "inside",
+              "outside",
+              "fingerstyle"
+            ],
+            "description": "alternate: down on the beat, up off it, through every change of string; inside: the first stroke on a new string goes the way the hand travels; outside: it comes at the new string from outside; fingerstyle: the thumb down on the bass strings, the fingers up"
+          },
+          "selected": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only the selection; the caret's whole track when false"
+          }
+        }
+      }
     }
   ],
   "ui": "ui/picking.slint",
@@ -496,6 +526,11 @@
     {
       "id": "settings",
       "component": "PickingWindow",
+      "place": "window"
+    },
+    {
+      "id": "recommend",
+      "component": "RecommendWindow",
       "place": "window"
     }
   ],

@@ -8,7 +8,7 @@
 // The Track tab's section: Fingerstyle or Plectrum, with no caption
 // (mateusrdp/oxiguitar#353).
 
-import { Button, ComboBox, Slider } from "std-widgets.slint";
+import { Button, CheckBox, ComboBox, Slider } from "std-widgets.slint";
 
 export component PickingSection {
     in property <[string]> ways;
@@ -110,6 +110,56 @@ export component PickingWindow inherits Window {
                 enabled: root.can-apply;
                 clicked => { root.apply(); }
             }
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.ok(); }
+            }
+            Button {
+                text: "Cancel";
+                clicked => { root.cancel(); }
+            }
+        }
+    }
+}
+
+// Tools > Recommend Picking Directions… (src/recommend.rs): a strategy and
+// whether only the selection gets strokes. OK writes them, Cancel forgets
+// the window.
+export component RecommendWindow inherits Window {
+    title: "Recommend Picking Directions";
+    preferred-width: 380px;
+    in property <[string]> strategies;
+    in-out property <int> strategy;
+    in-out property <bool> selected-only;
+    callback strategy-chosen(int);
+    callback selected-toggled(bool);
+    callback ok();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: "Strategy";
+                vertical-alignment: center;
+            }
+            ComboBox {
+                model: root.strategies;
+                current-index <=> root.strategy;
+                selected => { root.strategy-chosen(self.current-index); }
+            }
+        }
+        CheckBox {
+            text: "Selected only";
+            checked <=> root.selected-only;
+            toggled => { root.selected-toggled(self.checked); }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Rectangle { horizontal-stretch: 1; }
             Button {
                 text: "OK";
                 primary: true;
