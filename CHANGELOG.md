@@ -4,6 +4,14 @@ All notable changes to the picking plugin. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+### Added
+
+- **Tools → Recommend Picking Directions…** (#5): a window with a **Strategy** (alternate picking, inside sweep picking, outside sweep picking, fingerstyle) and **Selected only**. OK gives every struck note of the caret's track, or of the selection, a stroke, as one Undo step. Alternate picking is the pendulum the plugin already plays: down on the beat, up off it, through every change of string. Inside sweep picking alternates on a string and starts each new string the way the hand travels (a sweep or an inside crossing, never jumping a string: economy picking); outside sweep picking starts it from outside the two strings. Fingerstyle plays the bass strings down with the thumb and the rest up with the fingers. Tied notes and notes reached by a hammer-on, pull-off or legato slide get none. The track's picking becomes Fingerstyle or Plectrum to match.
+- **Strokes per note**: kept as the plugin's data on each note in the song's `.oxg` file, so one beat can go both ways (a pinch); the beat's own pick stroke is written too when its notes agree, and taken off when they don't, so Guitar Pro and the other formats keep what they can. A note's own stroke plays as written, over its beat's. Downward and Upward Pickstroke on a beat take its notes' own strokes off.
+- Automation: Recommend Picking Directions… runs with `{"strategy": "alternate" | "inside" | "outside" | "fingerstyle", "selected": false}`.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

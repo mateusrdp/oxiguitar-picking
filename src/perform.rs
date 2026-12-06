@@ -9,7 +9,8 @@
 //!
 //! What the score writes always wins (the timeline has already put it in
 //! the flags: pick strokes, brushes, tremolo picking, rasgueados and
-//! right-hand fingers). For the rest:
+//! right-hand fingers), and so does a note's own stroke, kept by Recommend
+//! Picking Directions… (`recommend`), over its beat's. For the rest:
 //!
 //! - **Plectrum**: the hand swings like a pendulum, down on the beat. In
 //!   each quarter note, on the grid of the shortest note that starts in it
@@ -74,9 +75,9 @@ pub fn length(d: &Duration) -> f64 {
 
 /// Where a beat starts in its bar, and how long it lasts, in whole notes.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Slot {
-    at: f64,
-    len: f64,
+pub(crate) struct Slot {
+    pub(crate) at: f64,
+    pub(crate) len: f64,
 }
 
 /// Every beat's slot, by (staff, bar, voice, beat), from the track's beats
@@ -106,16 +107,16 @@ fn slots(track: &Perform) -> HashMap<(u32, u32, u32, u32), Slot> {
 /// The notes the hand strikes at once: on one staff, in one visit of a
 /// bar, at one place in it (all voices).
 #[derive(Debug)]
-struct Stroke {
+pub(crate) struct Stroke {
     /// The notes, as indices into the track's.
-    notes: Vec<usize>,
+    pub(crate) notes: Vec<usize>,
     /// When it is struck, in seconds: its earliest note.
-    start: f64,
+    pub(crate) start: f64,
     /// Its place in its bar, when the bar's beats are known.
-    slot: Option<Slot>,
+    pub(crate) slot: Option<Slot>,
     /// Its visit and staff.
-    visit: u32,
-    staff: u32,
+    pub(crate) visit: u32,
+    pub(crate) staff: u32,
 }
 
 /// The direction a note's flags give, if any.
@@ -241,7 +242,11 @@ impl Swing {
 
 /// The plectrum's direction for each stroke: as written, or as the
 /// pendulum swings.
-fn pendulum(strokes: &[Stroke], written: &[Option<Direction>], coarsest: f64) -> Vec<Direction> {
+pub(crate) fn pendulum(
+    strokes: &[Stroke],
+    written: &[Option<Direction>],
+    coarsest: f64,
+) -> Vec<Direction> {
     let mut out: Vec<Direction> = Vec::with_capacity(strokes.len());
     let mut swing: Option<Swing> = None;
     for (k, s) in strokes.iter().enumerate() {
@@ -341,6 +346,42 @@ fn fingers(
     }
 }
 
+/// Writes each note's own stroke (this plugin's data on it) into its
+/// flags, over its beat's. The beats are every beat of the track
+/// (`performs_every_beat`), with their notes.
+fn own_strokes(track: &Perform, notes: &mut [PlayedNote]) {
+    let beats: HashMap<(u32, u32, u32, u32), &oxiguitar_plugin::score::Beat> = track
+        .beats
+        .iter()
+        .filter(|b| {
+            b.content
+                .notes
+                .iter()
+                .any(|n| n.plugins.contains_key(crate::ID))
+        })
+        .map(|b| ((b.staff, b.bar, b.voice, b.beat), &*b.content))
+        .collect();
+    if beats.is_empty() {
+        return;
+    }
+    for n in notes {
+        let Some(&bar) = track.visits.get(n.visit as usize) else {
+            continue;
+        };
+        let Some(d) = beats
+            .get(&(n.staff, bar, n.voice, n.beat))
+            .and_then(|b| crate::recommend::played_stroke(b, n))
+        else {
+            continue;
+        };
+        n.flags = (n.flags & !(flags::DOWNSTROKE | flags::UPSTROKE))
+            | match d {
+                Direction::Down => flags::DOWNSTROKE,
+                Direction::Up => flags::UPSTROKE,
+            };
+    }
+}
+
 /// The track's notes as the picking hand plays them.
 pub fn perform(track: &Perform, calibration: &Calibration) -> Vec<PlayedNote> {
     let touching = calibration.ringing();
@@ -351,6 +392,7 @@ pub fn perform(track: &Perform, calibration: &Calibration) -> Vec<PlayedNote> {
     ) {
         return notes;
     }
+    own_strokes(track, &mut notes);
     let picking = settings::of_track(&track.settings, track.program);
     let slots = slots(track);
     let strokes = strokes(track, &slots);
@@ -619,6 +661,27 @@ mod tests {
         let mut t = track(&[(e(), 3), (e(), 3), (e(), 3)], PLECTRUM, 29);
         t.notes[0].flags = flags::UPSTROKE;
         t.notes[1].flags = flags::UPSTROKE;
+        assert_eq!(strokes_of(&play(&t)), "U U! D");
+    }
+
+    #[test]
+    fn a_note_s_own_stroke_wins_over_its_beat_s_and_the_pendulum() {
+        use oxiguitar_plugin::score::{Dynamic, Note, NotePlace};
+        let mut t = track(&[(e(), 3), (e(), 3), (e(), 2)], PLECTRUM, 29);
+        // The beat says down; the note's own stroke says up.
+        t.notes[0].flags = flags::DOWNSTROKE;
+        let own = |string, stroke: &str| Note {
+            place: NotePlace::Fretted { string, fret: 5 },
+            tie: false,
+            dynamic: Dynamic::MF,
+            effects: Default::default(),
+            spelling: None,
+            plugins: [(crate::ID.to_owned(), format!(r#"{{"stroke": "{stroke}"}}"#))].into(),
+        };
+        t.beats[0].content.notes = vec![own(3, "up")];
+        t.beats[1].content.notes = vec![own(3, "up")];
+        // Data on another string is another note's.
+        t.beats[2].content.notes = vec![own(1, "up")];
         assert_eq!(strokes_of(&play(&t)), "U U! D");
     }
 

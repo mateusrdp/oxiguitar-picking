@@ -32,7 +32,19 @@ mateusrdp/oxiguitar#364. How the picking hand strikes the strings, decided per n
 3. Restrike and glide, against the stroke just before: a note whose direction a note of that stroke shares, still ringing (ending at most 5 ms before), on the same string restrikes; on another string glides.
 4. Everything else of each note is left as it came.
 
+## Recommend Picking Directions (#5, 6 Dec 2026)
+
+Asked by Mateus in the issue: Tools > Recommend Picking Directions… with a Strategy combo box (alternate picking, inside sweep picking, outside sweep picking, fingerstyle) and a "Selected only" tickbox; the track's picking set to Plectrum unless fingerstyle; strokes by the tab's note disposition; "look up online the definitions of those strategies". Decided in session 76: strokes always **per note**, as plugin data on the note, with the beat's stroke written too when every note agrees.
+
+The definitions, from guitar teaching (Guitar World, Premier Guitar, Wikipedia's alternate, sweep and economy picking):
+
+- Alternate picking: strict down-up alternation regardless of string changes; downbeats down, upbeats up; the hand keeps moving through short gaps. `src/recommend.rs` uses `perform::pendulum`, the same as playback.
+- Inside picking: at a change of string the pick attacks both strings from the gap between them (an upstroke on the lower string, a downstroke on the higher); outside picking from their outer sides. Sweep and economy picking: at a change of string, pick in the direction of travel. "Inside sweep" and "outside sweep" are not standard names; as built, inside sweep = the first stroke on a new string goes with the hand's travel (economy picking: a sweep where the last stroke already went that way, an inside crossing otherwise, never an outside one); outside sweep = the first stroke on a new string goes against it (the pick comes at the new string from outside the pair).
+- Fingerstyle: the thumb on the lower half of the strings (five strings or more) down, the fingers up, as `perform`.
+
+As built: per voice of each staff, in score order; a strum alternates and leaves the hand on its last string; a rest restarts the sweep strategies from the pendulum; tied notes and notes after a hammer-on, pull-off or legato slide on their string get no stroke. Data `{"stroke": "down" | "up"}` under `oxiguitar.picking` on the note; `perform::own_strokes` puts it in the flags as written. The palette's (and automation's) beat strokes take the notes' own off.
+
 ## Not done
 
 - No strum spread is added to unmarked chords: a chord sounds as the timeline gives it (Mateus's rule that the sound is what the cursor shows).
-- Economy and strict alternate picking as choices: the pendulum only, with written strokes to override it.
+- Economy and strict alternate picking as choices while playing: the pendulum only, with written strokes to override it. Tools > Recommend Picking Directions… writes the other strategies as strokes.
