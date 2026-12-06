@@ -10,6 +10,7 @@
   ],
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/mateusrdp/oxiguitar-picking",
+  "manual": "https://mateusrdp.github.io/oxiguitar-picking/",
   "performs": true,
   "performs_every_beat": true,
   "tools": [

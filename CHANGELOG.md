@@ -4,6 +4,10 @@ All notable changes to the picking plugin. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+### Added
+
+- **The manifest names the manual** (mateusrdp/oxiguitar-ai#29): its new `manual` key gives the address of this plugin's manual, https://mateusrdp.github.io/oxiguitar-picking/, where OxiGuitar's AI assistant reads how to use the plugin. Older versions of OxiGuitar ignore the key. The SDK is at the commit of mateusrdp/oxiguitar#405 (plugin interface 3.3), whose manifest check knows the key, until OxiGuitar 0.29.0 is released; the plugin still asks for interface 3.2.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
