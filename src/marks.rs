@@ -187,7 +187,14 @@ pub fn toggle(score: &mut Score, places: &[Place], caret: u8, mark: Mark) -> boo
             continue;
         };
         match mark {
-            Mark::Stroke(d) => beat.effects.pick_stroke = (!off).then_some(d),
+            Mark::Stroke(d) => {
+                beat.effects.pick_stroke = (!off).then_some(d);
+                // The beat's stroke is set by hand: its notes' own strokes
+                // (Recommend Picking Directions…) go.
+                beat.notes
+                    .iter_mut()
+                    .for_each(|n| _ = n.plugins.remove(crate::ID));
+            }
             Mark::Finger(f) => beat
                 .notes
                 .iter_mut()

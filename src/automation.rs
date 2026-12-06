@@ -16,6 +16,8 @@
 //!   its instrument has it), as the section sets it.
 //! - Picking… with options: any of the window's knobs, or the defaults
 //!   again, kept as its OK keeps them.
+//! - Recommend Picking Directions… with options: the strokes by a
+//!   strategy, as the window's OK writes them.
 //!
 //! Each change to the score is one step Undo takes back.
 
@@ -70,6 +72,10 @@ pub fn set(score: &mut Score, places: &[Place], strings: &[u8], mark: Mark, on: 
                 // Off takes this stroke off, never the other one.
                 if (on || beat.effects.pick_stroke == Some(d)) && beat.effects.pick_stroke != to {
                     beat.effects.pick_stroke = to;
+                    // Set by hand: the notes' own strokes go.
+                    beat.notes
+                        .iter_mut()
+                        .for_each(|n| _ = n.plugins.remove(crate::ID));
                     changed += 1;
                 }
             }
@@ -229,6 +235,35 @@ pub fn calibrate(
         .map(|(k, v)| format!("{} {}", k.name, k.shown(v)))
         .collect();
     Ok(format!("Picking: {}.", set.join(", ")))
+}
+
+/// Recommend Picking Directions… run as told: `strategy` (alternate,
+/// inside, outside or fingerstyle) and `selected` (only the selection;
+/// false by default, the caret's whole track).
+pub fn recommend(
+    host: &Host,
+    calibration: &crate::calibration::Calibration,
+    options: &Value,
+) -> Result<String, Error> {
+    let map = object(options, &["strategy", "selected"])?;
+    let keys = || {
+        crate::recommend::Strategy::ALL
+            .iter()
+            .map(|s| format!("{:?}", s.1))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let strategy = map
+        .get("strategy")
+        .and_then(Value::as_str)
+        .and_then(|k| crate::recommend::Strategy::from_key(k.trim()))
+        .ok_or_else(|| invalid(format!("\"strategy\" is one of {}", keys())))?;
+    let selected = match map.get("selected") {
+        None => false,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return Err(invalid("\"selected\" is true or false")),
+    };
+    crate::recommend::apply(host, selected, strategy, calibration)
 }
 
 #[cfg(test)]
@@ -452,6 +487,47 @@ mod tests {
                 "{}",
                 k.key
             );
+        }
+    }
+
+    #[test]
+    fn picking_directions_are_recommended_as_told() {
+        let (host, core) = host();
+        let c = crate::calibration::Calibration::default();
+        let report = recommend(&host, &c, &json!({"strategy": "fingerstyle"})).unwrap();
+        assert_eq!(
+            report,
+            "Picking directions: 3 note(s) on track 1, by fingerstyle."
+        );
+        assert!(core.tracks.lock().unwrap()[0].contains("fingerstyle"));
+        // Without strings, every note is the fingers': up, so the beats
+        // agree.
+        let b = beats(&core, 0);
+        assert_eq!(b[0].effects.pick_stroke, Some(StrokeDirection::Up));
+        // Alternate: the track's picking becomes the plectrum.
+        recommend(
+            &host,
+            &c,
+            &json!({"strategy": "alternate", "selected": false}),
+        )
+        .unwrap();
+        assert!(core.tracks.lock().unwrap()[0].contains("plectrum"));
+        assert_eq!(
+            beats(&core, 0)[0].effects.pick_stroke,
+            Some(StrokeDirection::Down)
+        );
+        assert!(core.tracks.lock().unwrap()[1] == "{}");
+        for (o, says) in [
+            (json!({}), "\"strategy\" is one of"),
+            (json!({"strategy": "economy"}), "\"strategy\" is one of"),
+            (
+                json!({"strategy": "inside", "selected": 1}),
+                "true or false",
+            ),
+            (json!({"strategy": "inside", "where": 1}), "unknown option"),
+        ] {
+            let why = recommend(&host, &c, &o).unwrap_err().to_string();
+            assert!(why.contains(says), "{o}: {why}");
         }
     }
 }

@@ -21,6 +21,19 @@ Each works on the caret's beat (a stroke) or the note on the caret's string (a f
 
 What you write is always played as written. The rest the plugin works out.
 
+## Let the plugin suggest the strokes
+
+**Tools → Recommend Picking Directions…** gives every note of the caret's track a stroke, or only the notes you have selected with **Selected only** ticked. Pick a **Strategy**:
+
+- **Alternate picking**: down, up, down, up, whatever string the next note is on. Downstrokes fall on the beat and upstrokes off it, and the hand keeps swinging through short rests, so quarter notes come out all down and eighths alternate. It is what the plugin plays a plectrum track with when nothing is written.
+- **Inside sweep picking**: alternate on each string, but the first note on a new string is picked the way the hand is going: down when you move to a higher string, up when you move to a lower one. Where the stroke before already went that way, the pick sweeps on through, two strokes the same way; otherwise the pick crosses between the two strings ("inside"). The pick never has to jump over a string. This is also called economy picking.
+- **Outside sweep picking**: alternate on each string, and the first note on a new string is picked from outside the two strings: up when you move to a higher string, down when you move to a lower one.
+- **Fingerstyle**: the thumb plays the bass strings down and the fingers play the rest up.
+
+"Higher" and "lower" mean by pitch: the first string is the highest. A chord is one strum that alternates with the stroke before it. Tied notes and notes reached by a hammer-on, pull-off or legato slide get no stroke, since the hand doesn't strike them.
+
+OK writes the strokes as one change, which Undo takes back. Each note keeps its own, so a thumb going down and a finger going up on one beat both show their direction when the song plays. The beat's own pick stroke, the mark on the page that Guitar Pro keeps, is written when all its notes go the same way, and taken off when they don't. The track's picking in the Track tab becomes Fingerstyle for the fingerstyle strategy and Plectrum for the others. Pressing Downward or Upward Pickstroke on a beat afterwards takes its notes' own strokes off: the beat's stroke is the one you set by hand.
+
 ## Let another plugin do it
 
 Other plugins, such as the AI assistant, can do all of this for you through the plugin's tools: "pick the whole riff down", "play the classical guitar fingerstyle", "thumb on every note of the sixth string". They change exactly what the palette, the Track tab and Picking… change, and Edit, Undo takes each change to the song back. A stroke or a finger they put stays put when asked again; asked to take one off, they take only that one.
