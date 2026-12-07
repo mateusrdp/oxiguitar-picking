@@ -25,13 +25,13 @@ oxp = []
 # any track and the automation helpers, mateusrdp/oxiguitar#373): until a
 # core release has it, the commit of that pull request. No other library:
 # the picking hand is our own code.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.
