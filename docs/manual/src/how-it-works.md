@@ -37,7 +37,7 @@ Every number above that shapes what you hear (the hand's coarsest swing, how lon
 
 Tools → Recommend Picking Directions… writes a stroke on each note, as the plugin's own data on the note (`{"stroke": "up"}`, kept in the song's `.oxg` file), and the beat's pick stroke when every note it strikes agrees. When the song plays, a note's own stroke counts as written, over its beat's.
 
-Alternate picking uses the same pendulum as above, with the same coarsest swing, so what it recommends is what you heard before. The sweep strategies follow it at the start of a phrase (after a rest) and then go note by note: alternating on one string, and at a change of string choosing the first stroke by which way the hand travels. The inside sweep keeps going that way (a sweep, or an inside crossing); the outside sweep comes back against it. Fingerstyle uses the thumb rule above.
+Alternate picking uses the same pendulum as above, with the same coarsest swing, so what it recommends is what you heard before. Inside and outside picking alternate strictly through a phrase (up to a rest), so only the phrase's first stroke is a choice: the one that crosses the most string changes inside (or outside). When both make as many, the phrase starts as the pendulum would. Fingerstyle uses the thumb rule above.
 
 ## What is written
 

@@ -12,24 +12,22 @@
 //!   swinging on through short rests. This is the pendulum the plugin
 //!   already plays a plectrum track with (`perform`), so what it
 //!   recommends is what was heard.
-//! - **Inside sweep picking**: alternate on a string; on a change of
-//!   string, the first stroke on the new string goes the way the hand is
-//!   travelling (down to a higher string, up to a lower one). Where the
-//!   last stroke already went that way the pick sweeps on through, two
-//!   strokes the same way (economy picking); otherwise the change is an
-//!   inside one, the pick between the two strings. The pick never has to
-//!   jump over a string.
-//! - **Outside sweep picking**: alternate on a string; on a change of
-//!   string, the first stroke on the new string comes at it from outside
-//!   the pair: up onto a higher string, down onto a lower one.
+//! - **Inside picking** and **outside picking** (Mateus, 8 Dec 2026, after
+//!   Dummies' "Inside and Outside Picking on the Guitar"): strict alternate
+//!   picking whose changes of string are crossed from between the two
+//!   strings (inside: down on the higher string, up on the lower) or from
+//!   around them (outside: down on the lower, up on the higher). Strict
+//!   alternation fixes every stroke of a phrase once its first is chosen,
+//!   so each phrase starts with the stroke that makes most of its changes
+//!   of string inside (or outside); where both make as many, it starts as
+//!   the pendulum does.
 //! - **Fingerstyle**: the thumb plays the bass strings down (the lower
 //!   half, on instruments with five strings or more) and the fingers the
 //!   rest up, as `perform` plays a fingerstyle track.
 //!
 //! "Higher" and "lower" are by pitch: string 1 is the highest. A strum
-//! (a beat of several notes) alternates with the stroke before it, and the
-//! hand leaves it at its last string. A phrase starts again after a rest
-//! from where the pendulum is.
+//! (a beat of several notes) is one stroke of the alternation; only changes
+//! between single notes count as crossings. A phrase ends at a rest.
 //!
 //! The strokes go **per note** (Mateus: opposite directions on one beat
 //! happen, as in hybrid picking's pinches), as this plugin's data on the
@@ -60,10 +58,10 @@ type Direction = StrokeDirection;
 pub enum Strategy {
     /// Down on the beat, up off it, through every change of string.
     Alternate,
-    /// The first stroke on a new string goes the way the hand travels.
-    InsideSweep,
-    /// The first stroke on a new string comes at it from outside.
-    OutsideSweep,
+    /// Strict alternation, changes of string crossed between the strings.
+    Inside,
+    /// Strict alternation, changes of string crossed around the strings.
+    Outside,
     /// The thumb down on the bass strings, the fingers up.
     Fingerstyle,
 }
@@ -72,8 +70,8 @@ impl Strategy {
     /// Every strategy: its key for automation and its name in the window.
     pub const ALL: [(Strategy, &'static str, &'static str); 4] = [
         (Strategy::Alternate, "alternate", "Alternate picking"),
-        (Strategy::InsideSweep, "inside", "Inside sweep picking"),
-        (Strategy::OutsideSweep, "outside", "Outside sweep picking"),
+        (Strategy::Inside, "inside", "Inside picking"),
+        (Strategy::Outside, "outside", "Outside picking"),
         (Strategy::Fingerstyle, "fingerstyle", "Fingerstyle"),
     ];
 
@@ -383,52 +381,81 @@ fn choose(
         which.push(k);
     }
     let swung = pendulum(&strokes, &vec![None; strokes.len()], calibration.swing());
-    let mut out: Vec<Vec<(usize, Direction)>> = vec![Vec::new(); line.len()];
-    // The stroke before, and the string the hand left it on.
-    let mut before: Option<(Direction, u8)> = None;
-    for (j, &k) in which.iter().enumerate() {
-        let notes = &struck[k];
-        let rested = j > 0
-            && (which[j - 1] + 1..k)
-                .any(|r| beat_at(score, line[r]).is_some_and(|b| b.kind == BeatKind::Rest));
-        if rested {
-            before = None;
-        }
-        let single = match notes.as_slice() {
-            [(_, string)] if *string > 0 => Some(*string),
-            _ => None,
-        };
-        let d = match (strategy, before) {
-            (Strategy::Alternate, _) | (_, None) => swung[j],
-            (_, Some((last, string))) => match single {
-                // To a higher string (by pitch, a smaller number) the hand
-                // travels down; to a lower one, up.
-                Some(now) if now != string => {
-                    let travel = if now < string {
-                        Direction::Down
+    let directions = match strategy {
+        Strategy::Inside | Strategy::Outside => {
+            // Phrases: runs of strokes with no rest between them.
+            let rested = |j: usize| {
+                (which[j - 1] + 1..which[j])
+                    .any(|r| beat_at(score, line[r]).is_some_and(|b| b.kind == BeatKind::Rest))
+            };
+            let mut directions = Vec::with_capacity(which.len());
+            let mut start = 0;
+            while start < which.len() {
+                let end = (start + 1..which.len())
+                    .find(|&j| rested(j))
+                    .unwrap_or(which.len());
+                let first = phase(&struck, &which[start..end], strategy, swung[start]);
+                directions.extend((start..end).map(|j| {
+                    if (j - start) % 2 == 0 {
+                        first
                     } else {
-                        Direction::Up
-                    };
-                    match strategy {
-                        Strategy::OutsideSweep => opposite(travel),
-                        _ => travel,
+                        opposite(first)
                     }
-                }
-                _ => opposite(last),
-            },
-        };
-        // The string the hand leaves the stroke on: its last, the way it
-        // went (a downstroke ends on its highest string).
-        let strings_here = notes.iter().map(|&(_, s)| s);
-        let left = match d {
-            Direction::Down => strings_here.min(),
-            Direction::Up => strings_here.max(),
+                }));
+                start = end;
+            }
+            directions
         }
-        .unwrap_or(0);
-        before = Some((d, left));
-        out[k] = notes.iter().map(|&(n, _)| (n, d)).collect();
+        _ => swung,
+    };
+    let mut out: Vec<Vec<(usize, Direction)>> = vec![Vec::new(); line.len()];
+    for (&k, d) in which.iter().zip(directions) {
+        out[k] = struck[k].iter().map(|&(n, _)| (n, d)).collect();
     }
     out
+}
+
+/// The first stroke of `phrase` (indices into `struck`) for inside or
+/// outside picking: strictly alternating from it, the most changes of
+/// string between two single notes are crossed the way `strategy` wants.
+/// Starting up turns every crossing the other way, so the count starting
+/// down decides; a tie keeps `pendulum`, the pendulum's first stroke.
+fn phase(
+    struck: &[Vec<(usize, u8)>],
+    phrase: &[usize],
+    strategy: Strategy,
+    pendulum: Direction,
+) -> Direction {
+    let single = |k: usize| match struck[k].as_slice() {
+        [(_, string)] if *string > 0 => Some(*string),
+        _ => None,
+    };
+    let (mut changes, mut inside) = (0usize, 0usize);
+    for (i, pair) in phrase.windows(2).enumerate() {
+        let (Some(from), Some(to)) = (single(pair[0]), single(pair[1])) else {
+            continue;
+        };
+        if from == to {
+            continue;
+        }
+        changes += 1;
+        // Starting down, the stroke onto `to` (the (i + 1)th) is down when
+        // even. Inside, the higher string (by pitch, the smaller number) is
+        // picked down and the lower up: the pick stays between them.
+        let to_down = (i + 1) % 2 == 0;
+        if to_down == (to < from) {
+            inside += 1;
+        }
+    }
+    let wanted = match strategy {
+        Strategy::Outside => changes - inside,
+        _ => inside,
+    };
+    match (2 * wanted).cmp(&changes) {
+        std::cmp::Ordering::Greater => Direction::Down,
+        std::cmp::Ordering::Less => Direction::Up,
+        std::cmp::Ordering::Equal => pendulum,
+    }
 }
 
 /// What [`recommend`] did: notes given a stroke, and the tracks.
@@ -783,32 +810,76 @@ mod tests {
         assert_eq!(s[9], ":-");
     }
 
-    #[test]
-    fn inside_sweep_goes_on_the_way_the_hand_travels() {
-        // Up the strings (higher by pitch): each new string starts down,
-        // sweeping on from the down before it.
-        let s = run(&mut three_a_string(), Strategy::InsideSweep);
-        assert_eq!(
-            s[..9],
-            [
-                "D:D", "U:U", "D:D", "D:D", "U:U", "D:D", "D:D", "U:U", "D:D"
-            ]
-        );
-        // Down the strings, each new string starts up.
-        let b = |st| beat(Sixteenth, &[st]);
-        let mut down = score(vec![vec![b(1), b(1), b(2), b(2), b(3), b(3), b(3), b(3)]]);
-        let s = run(&mut down, Strategy::InsideSweep);
-        assert_eq!(s, ["D:D", "U:U", "U:U", "D:D", "U:U", "D:D", "U:U", "D:D"]);
+    /// The examples of Dummies' "Inside and Outside Picking on the
+    /// Guitar": D (string 4) and G (string 3) in turn, in sixteenths.
+    fn d_and_g(first: u8, second: u8) -> Score {
+        let b = |s| beat(Sixteenth, &[s]);
+        score(vec![vec![
+            b(first),
+            b(second),
+            b(first),
+            b(second),
+            beat(Quarter, &[]),
+            beat(Quarter, &[]),
+            beat(Quarter, &[]),
+        ]])
     }
 
     #[test]
-    fn outside_sweep_comes_at_each_new_string_from_outside() {
-        let s = run(&mut three_a_string(), Strategy::OutsideSweep);
+    fn inside_picking_crosses_between_the_strings() {
+        // G then D: down on G, up on D, the pick between the two.
+        let s = run(&mut d_and_g(3, 4), Strategy::Inside);
+        assert_eq!(s[..4], ["D:D", "U:U", "D:D", "U:U"]);
+        // D then G: starting up keeps every crossing inside.
+        let s = run(&mut d_and_g(4, 3), Strategy::Inside);
+        assert_eq!(s[..4], ["U:U", "D:D", "U:U", "D:D"]);
+        // Two notes a string up the strings: each new string starts down.
+        let b = |st| beat(Sixteenth, &[st]);
+        let mut up = score(vec![vec![b(5), b(5), b(4), b(4), b(3), b(3), b(2), b(2)]]);
+        let s = run(&mut up, Strategy::Inside);
+        assert_eq!(s, ["D:D", "U:U", "D:D", "U:U", "D:D", "U:U", "D:D", "U:U"]);
+    }
+
+    #[test]
+    fn outside_picking_crosses_around_the_strings() {
+        // D then G: down on D, up on G, the pick around the two.
+        let s = run(&mut d_and_g(4, 3), Strategy::Outside);
+        assert_eq!(s[..4], ["D:D", "U:U", "D:D", "U:U"]);
+        let s = run(&mut d_and_g(3, 4), Strategy::Outside);
+        assert_eq!(s[..4], ["U:U", "D:D", "U:U", "D:D"]);
+    }
+
+    #[test]
+    fn inside_and_outside_picking_alternate_strictly_and_tie_to_the_pendulum() {
+        // Three notes a string: one crossing goes each way whatever the
+        // first stroke, so both start as the pendulum does, down on the
+        // beat, and never pick twice the same way.
+        for strategy in [Strategy::Inside, Strategy::Outside] {
+            let s = run(&mut three_a_string(), strategy);
+            assert_eq!(
+                s[..9],
+                [
+                    "D:D", "U:U", "D:D", "U:U", "D:D", "U:U", "D:D", "U:U", "D:D"
+                ]
+            );
+        }
+        // A rest ends a phrase: the next one chooses its own first stroke.
+        let b = |st| beat(Sixteenth, &[st]);
+        let mut two = score(vec![vec![
+            b(3),
+            b(4),
+            beat(Sixteenth, &[]),
+            b(4),
+            b(3),
+            beat(Sixteenth, &[]),
+            beat(Quarter, &[]),
+            beat(Quarter, &[]),
+            beat(Quarter, &[]),
+        ]]);
+        let s = run(&mut two, Strategy::Inside);
         assert_eq!(
-            s[..9],
-            [
-                "D:D", "U:U", "D:D", "U:U", "D:D", "U:U", "U:U", "D:D", "U:U"
-            ]
+            s,
+            ["D:D", "U:U", ":-", "U:U", "D:D", ":-", ":-", ":-", ":-"]
         );
     }
 
@@ -917,7 +988,7 @@ mod tests {
     #[test]
     fn the_window_offers_the_four_strategies_and_follows_its_choices() {
         let p = properties(Choice {
-            strategy: Strategy::OutsideSweep,
+            strategy: Strategy::Outside,
             selected: true,
         });
         assert_eq!(
@@ -925,8 +996,8 @@ mod tests {
             Value::List(
                 [
                     "Alternate picking",
-                    "Inside sweep picking",
-                    "Outside sweep picking",
+                    "Inside picking",
+                    "Outside picking",
                     "Fingerstyle"
                 ]
                 .iter()
@@ -959,7 +1030,7 @@ mod tests {
             })
         );
         assert_eq!(Strategy::Fingerstyle.picking(), Picking::Fingerstyle);
-        assert_eq!(Strategy::from_key("inside"), Some(Strategy::InsideSweep));
+        assert_eq!(Strategy::from_key("inside"), Some(Strategy::Inside));
         // Cancel forgets them.
         assert_eq!(tool.finish(false).unwrap(), None);
         assert!(tool.open().is_none());

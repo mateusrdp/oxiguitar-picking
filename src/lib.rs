@@ -13,8 +13,8 @@
 //! - `perform` decides how each note is struck, and tells the instrument
 //!   through the notes' flags; the MIDI plugin plays it.
 //! - `recommend` is Tools > Recommend Picking Directions…: a stroke for
-//!   every note by a strategy (alternate, inside or outside sweep
-//!   picking, fingerstyle), kept per note (`RecommendWindow`).
+//!   every note by a strategy (alternate, inside or outside picking,
+//!   fingerstyle), kept per note (`RecommendWindow`).
 //! - `calibration` is the numbers it is most sensitive to, the hand's and
 //!   the sound's, tuned in `window` (Plugins > Picking…) and kept in
 //!   settings.json; the sound's reach the instrument through the
