@@ -4,6 +4,8 @@ All notable changes to the picking plugin. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Changed
 
 - **Inside and outside picking as guitar teachers mean them** (Mateus, 8 Dec 2026): Recommend Picking Directions' "Inside sweep picking" and "Outside sweep picking" are now **Inside picking** and **Outside picking**: strict alternate picking whose changes of string are crossed from between the two strings (down on the higher, up on the lower) or from around them. Each phrase, up to a rest, starts with the stroke that makes most of its changes of string that way. Before, they started each new string with or against the hand's travel, which could pick twice the same way. Automation keeps the keys `inside` and `outside`.
