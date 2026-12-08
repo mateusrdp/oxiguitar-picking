@@ -11,7 +11,7 @@ Linux. The plugin developer guide lives in the
 - With a plectrum the hand swings down on the beat and up off it; fingerstyle, the thumb plays down and the fingers up.
 - A stroke in the same direction as the one before restrikes its ringing string, or glides on to another.
 - The palette's **Downward** and **Upward Pickstroke** and **p**, **i**, **m**, **a** buttons.
-- **Tools → Recommend Picking Directions…**: a stroke for every note of the track, or only the selection, by a strategy: **alternate picking**, **inside sweep picking**, **outside sweep picking** or **fingerstyle**. The strokes are kept per note (two directions on one beat are fine, as in a pinch), and the beat's own pick stroke is written too when its notes agree, so Guitar Pro keeps what it can.
+- **Tools → Recommend Picking Directions…**: a stroke for every note of the track, or only the selection, by a strategy: **alternate picking**, **inside picking**, **outside picking** or **fingerstyle**. The strokes are kept per note (two directions on one beat are fine, as in a pinch), and the beat's own pick stroke is written too when its notes agree, so Guitar Pro keeps what it can.
 - **Plugins → Picking…**: the numbers it is most sensitive to, tuned by ear and kept in `settings.json`.
 - **Automation**: other plugins and OxiGuitar's command line run the same tools with options, without a window: strokes and fingers on the beats and strings they name, a track's picking (a `track` tool in no menu), the knobs.
 

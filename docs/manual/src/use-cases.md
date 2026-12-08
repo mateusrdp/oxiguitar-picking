@@ -26,8 +26,8 @@ What you write is always played as written. The rest the plugin works out.
 **Tools → Recommend Picking Directions…** gives every note of the caret's track a stroke, or only the notes you have selected with **Selected only** ticked. Pick a **Strategy**:
 
 - **Alternate picking**: down, up, down, up, whatever string the next note is on. Downstrokes fall on the beat and upstrokes off it, and the hand keeps swinging through short rests, so quarter notes come out all down and eighths alternate. It is what the plugin plays a plectrum track with when nothing is written.
-- **Inside sweep picking**: alternate on each string, but the first note on a new string is picked the way the hand is going: down when you move to a higher string, up when you move to a lower one. Where the stroke before already went that way, the pick sweeps on through, two strokes the same way; otherwise the pick crosses between the two strings ("inside"). The pick never has to jump over a string. This is also called economy picking.
-- **Outside sweep picking**: alternate on each string, and the first note on a new string is picked from outside the two strings: up when you move to a higher string, down when you move to a lower one.
+- **Inside picking**: strict alternate picking, down, up, down, up, where the pick changes strings from between them: down on the higher string, up on the lower one. Each phrase (up to a rest) starts with whichever stroke makes the most string changes inside.
+- **Outside picking**: strict alternate picking where the pick changes strings from around them: down on the lower string, up on the higher one. Each phrase starts with whichever stroke makes the most string changes outside.
 - **Fingerstyle**: the thumb plays the bass strings down and the fingers play the rest up.
 
 "Higher" and "lower" mean by pitch: the first string is the highest. A chord is one strum that alternates with the stroke before it. Tied notes and notes reached by a hammer-on, pull-off or legato slide get no stroke, since the hand doesn't strike them.
