@@ -25,7 +25,7 @@ oxp = []
 # any track and the automation helpers, mateusrdp/oxiguitar#373): until a
 # core release has it, the commit of that pull request. No other library:
 # the picking hand is our own code.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.2" }
 
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
