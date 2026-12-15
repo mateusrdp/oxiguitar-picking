@@ -4,6 +4,10 @@ All notable changes to the picking plugin. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+### Security
+
+- **serde 1.0.230**: the version we used (serde 1.0.229, with serde_core and serde_derive) was yanked from crates.io.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed
