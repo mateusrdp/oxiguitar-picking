@@ -11,6 +11,7 @@ All notable changes to the picking plugin. The format follows [Keep a Changelog]
 ### Changed
 
 - **OxiGuitar's SDK v0.29.3** (from v0.29.2), and the manifest asks for plugin interface 3.3 (from 3.2). The README and the manual's Requirements say OxiGuitar 0.29 or later, without the notes on what older releases of the plugin needed; the Cargo.toml comments no longer tell the SDK's history. Dependencies updated in Cargo.lock.
+- The manual shows the Picking window (Plugins → Picking…), in the dark theme.
 
 ### Security
 

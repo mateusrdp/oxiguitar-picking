@@ -42,6 +42,8 @@ Other plugins, such as the AI assistant, can do all of this for you through the 
 
 **Plugins → Picking…** opens a window with a slider for each of the numbers the picking is most sensitive to, so you can tune it by ear:
 
+![The Picking window: sliders for the picking hand and the sound, with Defaults, Apply, OK and Cancel](images/picking-window.png)
+
 | Under | Slider | What it sets | Default |
 | --- | --- | --- | --- |
 | The hand | Coarsest swing | The longest step the picking hand swings in: a quarter (quarter notes alternate), an eighth, or a sixteenth | Eighth |
