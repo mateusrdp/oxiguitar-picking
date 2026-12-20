@@ -1,8 +1,8 @@
 {
-  "interface": "3.2",
+  "interface": "3.3",
   "id": "oxiguitar.picking",
   "name": "Picking",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Notes sound as the picking hand plays them: down or up, with a plectrum or the fingers, chosen per track in the Track tab; the palette's pick strokes and right-hand fingers.",
   "authors": [
     "Mateus Rocha de Paula",

@@ -1,0 +1,3003 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "oxiguitar-picking",
+    "languages": [
+      "json",
+      "markdown",
+      "python",
+      "rust",
+      "shell",
+      "slint",
+      "toml",
+      "yaml"
+    ],
+    "frameworks": [],
+    "description": "The picking plugin for OxiGuitar: notes sound as the picking hand plays them, down or up, with a plectrum or the fingers. You choose per track, in the Track tab's Picking section, Plectrum or Fingerstyle — a track nobody set follows its instrument (Fingerstyle for nylon guitar and fingered bass) — and the plugin decides how every note is struck: with a plectrum the hand swings like a pendulum, down on the beat on the grid of the shortest note that starts in it, triplets keeping the alternation; fingerstyle gives the thumb (p) downstrokes on the bass strings and the fingers (i, m, a) upstrokes. What the score writes always wins — the palette's pick strokes and right-hand fingers, moved out of the core into this plugin, are written as the score's own marks and played as marked — and a stroke lands as a restrike on a still-ringing string or a glide onto another. Tools > Recommend Picking Directions… writes a stroke for every note by alternate, inside, outside or fingerstyle strategy, kept per note; Plugins > Picking… tunes the numbers the picking is most sensitive to, handed to the instrument through the picking-sound service. The answer goes to the instrument as the notes' flags (interface 3.1), which the MIDI plugin plays. It ships as picking.oxp built against the OxiGuitar plugin SDK (interface 3.2).",
+    "analyzedAt": "2026-12-14T15:15:35.429Z",
+    "gitCommitHash": "194f87b3995ddb177c77111440ef289dc1cb9cf1"
+  },
+  "nodes": [
+    {
+      "id": "file:src/automation.rs",
+      "name": "automation.rs",
+      "type": "file",
+      "filePath": "src/automation.rs",
+      "summary": "Automation (mateusrdp/oxiguitar-ai#26): what the picking tools, the Track tab's section and the Picking… window do, run with options by other plugins and the command line, without a window. Nothing runs unless asked: the six palette tools with options (the stroke or finger on the beats a where names, a finger on the notes of strings, on setting rather than switching), the hidden track tool (Plectrum, Fingerstyle or auto), Picking… with any of its knobs or the defaults, and Recommend Picking Directions… with a strategy. Each change to the score is one step Undo takes back.",
+      "tags": [
+        "automation",
+        "tools",
+        "options"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/automation.rs:mark",
+      "name": "mark",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "One palette tool run with options: the stroke or the finger on the beats the options' where names (the core's way of naming places: the selection, or a track, bars, beats, a voice), a finger on the notes of the strings it names; on sets rather than switches, as the core's palette tool does. One change, one step to undo.",
+      "tags": [
+        "automation",
+        "marks",
+        "palette"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/automation.rs:set",
+      "name": "set",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "Writes a mark on the beats at the places given (or takes it off, when on is false and every one already has it): the score's own marks — a beat's pick stroke, a note's right-hand finger — leaving whatever else they hold. How many beats changed.",
+      "tags": [
+        "automation",
+        "marks",
+        "score"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/automation.rs:TrackTool",
+      "name": "TrackTool",
+      "type": "class",
+      "filePath": "src/automation.rs",
+      "summary": "The hidden track tool: Plectrum, Fingerstyle or auto (as the track's instrument is played) on a track — its number from 1, its name or \\\"all\\\" — kept as the Track tab's Picking section keeps it, so automation and the section agree.",
+      "tags": [
+        "automation",
+        "tools",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:calibrate",
+      "name": "calibrate",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "Picking… run with options: any of the window's knobs, or the defaults again, kept as the window's OK keeps them — in the plugin's settings, which plays the song with them from then on.",
+      "tags": [
+        "automation",
+        "calibration",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:recommend",
+      "name": "recommend",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "Recommend Picking Directions… run with options: the strokes by a strategy (alternate, inside, outside, fingerstyle), on the caret's track or the selection, as the window's OK writes them — per note, kept in the song's .oxg file.",
+      "tags": [
+        "automation",
+        "recommend",
+        "strategies"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/calibration.rs",
+      "name": "calibration.rs",
+      "type": "file",
+      "filePath": "src/calibration.rs",
+      "summary": "The numbers the picking is most sensitive to, set in Plugins > Picking… so they can be tuned by ear without building the plugin again, and kept in the plugin's settings (settings.json, under the plugin's id): a value missing, unreadable or out of its range is its default. The hand is this plugin's own — the pendulum's coarsest grid and how long before a stroke a note may end and still ring into it. The sound is the instrument's: handed over through the picking-sound service, which the MIDI plugin asks for whenever it gets ready to play; an instrument without it, or a picking plugin missing, plays the same defaults.",
+      "tags": [
+        "calibration",
+        "settings",
+        "knobs"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/calibration.rs:Unit",
+      "name": "Unit",
+      "type": "class",
+      "filePath": "src/calibration.rs",
+      "summary": "How a knob's value reads: the pendulum's grid (0 a quarter, 1 an eighth, 2 a sixteenth), milliseconds, decibels, hertz, or harmonics of the note.",
+      "tags": [
+        "calibration",
+        "units"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/calibration.rs:Knob",
+      "name": "Knob",
+      "type": "class",
+      "filePath": "src/calibration.rs",
+      "summary": "One number to tune: its key in the settings and in the service's answer, its name in the window, its value until set, its range, its step and its unit. The hand's two (swing, ringing_ms) and the sound's twelve (upstroke_db, upstroke_onset_ms, finger_onset_ms, thumb_onset_ms, tone_hz, plectrum_lift_db, restrike_pick_db, restrike_finger_db, tick_ms, tick_harmonic, glide_db, glide_onset_ms).",
+      "tags": [
+        "calibration",
+        "knobs",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/calibration.rs:Calibration",
+      "name": "Calibration",
+      "type": "class",
+      "filePath": "src/calibration.rs",
+      "summary": "Every knob's value at once, as one array of numbers: read from and written to the plugin's settings, with a missing, unreadable or out-of-range value falling back to its default; and the sound's keys and values as the JSON object the picking-sound service answers.",
+      "tags": [
+        "calibration",
+        "settings",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/window.rs",
+      "name": "window.rs",
+      "type": "file",
+      "filePath": "src/window.rs",
+      "summary": "The settings window (PickingWindow in ui/picking.slint), opened by the tool Picking… in the Plugins menu: the numbers of calibration, a slider each, under The hand and The sound. Apply and OK keep them in the plugin's settings (settings.json, under the plugin's id), which plays the song with them from then on; Cancel forgets what wasn't applied; Defaults sets every slider back.",
+      "tags": [
+        "window",
+        "settings",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/window.rs:Calibrations",
+      "name": "Calibrations",
+      "type": "class",
+      "filePath": "src/window.rs",
+      "summary": "The calibration the song plays, and the one the open window edits: kept from the plugin's settings at start, with a draft while the window is open. The performer plays with kept(); the service answers with kept()'s sound JSON.",
+      "tags": [
+        "window",
+        "calibration",
+        "state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/window.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/window.rs",
+      "summary": "The window's properties for a calibration: the hand's knobs and the sound's, each as its name, default, range, step, unit and current value, and whether Reset and Apply can act (the draft differs from what's kept).",
+      "tags": [
+        "window",
+        "ui",
+        "properties"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/window.rs:change",
+      "name": "change",
+      "type": "function",
+      "filePath": "src/window.rs",
+      "summary": "The window's callback with its args — a slider moved, or Defaults — as the calibration it edits, if it changes one.",
+      "tags": [
+        "window",
+        "ui",
+        "callbacks"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/window.rs:SettingsTool",
+      "name": "SettingsTool",
+      "type": "class",
+      "filePath": "src/window.rs",
+      "summary": "The Picking… tool in the Plugins menu: opens the window with the kept calibration as its draft, hears the window's callbacks, and on OK or Apply writes the draft into the plugin's settings — which makes OxiGuitar play the song again and prepare its instruments again, the core counting a performer's settings as sound.",
+      "tags": [
+        "window",
+        "tools",
+        "settings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib.rs",
+      "name": "lib.rs",
+      "type": "file",
+      "filePath": "src/lib.rs",
+      "summary": "The picking plugin's entry point (mateusrdp/oxiguitar-picking): the plugin object OxiGuitar loads from manifest.json. It registers the palette's six picking tools (marks), the Track tab's section (section), the Picking… settings window (window), the hidden track tool and the automation entry points, and implements the picking-sound service (SOUND_SERVICE, interface 3.1) that the MIDI plugin asks for to get the calibration's sound keys. The plugin itself is the performer: perform() decides how each note is struck and writes it into the notes' flags, which the instrument plays.",
+      "tags": [
+        "entry-point",
+        "plugin",
+        "registration",
+        "tested"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/lib.rs:PickingPlugin",
+      "name": "PickingPlugin",
+      "type": "class",
+      "filePath": "src/lib.rs",
+      "summary": "The plugin object: holds the six palette tools, the settings window, the hidden track tool, the Track tab's section, the recommend tool and the calibrations. It is the plugin (tools, service, performer, UI), resolving tool ids to tools, the sound service interface to itself, and view callbacks to the section, the window or the recommend window.",
+      "tags": [
+        "entry-point",
+        "plugin",
+        "state"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/marks.rs",
+      "name": "marks.rs",
+      "type": "file",
+      "filePath": "src/marks.rs",
+      "summary": "The palette's picking tools (mateusrdp/oxiguitar-picking#364): Downward and Upward Pickstroke on beats, and p, i, m and a on notes. They write the score's own marks — a beat's pick_stroke, a note's right_finger — which every format keeps and the page draws. Each tool acts as the palette's effects do: on the caret's beat or note, or on every beat or note selected; on, unless every one already has it, then off. One change, one step to undo.",
+      "tags": [
+        "marks",
+        "palette",
+        "tools"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/marks.rs:Mark",
+      "name": "Mark",
+      "type": "class",
+      "filePath": "src/marks.rs",
+      "summary": "What a tool writes: a pick stroke on the beat (down or up) or a right-hand finger on the note (p = 0, i = 1, m = 2, a = 3). Every one, in the order the palette lists them, with its id in the manifest.",
+      "tags": [
+        "marks",
+        "palette",
+        "enum"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/marks.rs:MarkTool",
+      "name": "MarkTool",
+      "type": "class",
+      "filePath": "src/marks.rs",
+      "summary": "One palette tool: writes its mark on the caret's beat or note, or on every selected one — on, unless every one already has it, then off. One change, one step to undo.",
+      "tags": [
+        "marks",
+        "tools",
+        "palette"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/marks.rs:toggle",
+      "name": "toggle",
+      "type": "function",
+      "filePath": "src/marks.rs",
+      "summary": "Writes a mark on the given places (or takes it off when every one already has it): a beat's pick stroke for a stroke mark, a note's right-hand finger for a finger mark, leaving whatever else the beat or note holds. Whether anything changed.",
+      "tags": [
+        "marks",
+        "score",
+        "toggle"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/section.rs",
+      "name": "section.rs",
+      "type": "file",
+      "filePath": "src/section.rs",
+      "summary": "The Track tab's section \"Picking\", for fretted and fretless tracks: one choice, Fingerstyle or Plectrum, with no caption (mateusrdp/oxiguitar#353: the section's title says it). Drawn by ui/picking.slint (PickingSection); this side sets its properties and changes the track's settings when a choice is made.",
+      "tags": [
+        "section",
+        "track-tab",
+        "ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/section.rs:Section",
+      "name": "Section",
+      "type": "class",
+      "filePath": "src/section.rs",
+      "summary": "The section's state and behaviour: shown() sets the section's properties for a track (its ways and the current choice), and callback() writes the chosen way into the track's settings under the section's key, then refreshes the view.",
+      "tags": [
+        "section",
+        "track-tab",
+        "state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/section.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/section.rs",
+      "summary": "The section's properties for a track picked `picking`: the two ways (Fingerstyle, Plectrum) and the index of the chosen one.",
+      "tags": [
+        "section",
+        "ui",
+        "properties"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/section.rs:chosen",
+      "name": "chosen",
+      "type": "function",
+      "filePath": "src/section.rs",
+      "summary": "The section's callback with its args — the way chosen in the combo box — as the Picking it names, if it names one.",
+      "tags": [
+        "section",
+        "ui",
+        "callbacks"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/perform.rs",
+      "name": "perform.rs",
+      "type": "file",
+      "filePath": "src/perform.rs",
+      "summary": "How the picking hand plays a track (docs/design.md): which way each note is struck, with which finger, and whether the stroke lands on a ringing string or carries on from another. What the score writes always wins (pick strokes, brushes, tremolo, right-hand fingers already in the notes' flags), and so does a note's own stroke kept by Recommend Picking Directions…. For the rest, a plectrum track swings like a pendulum (down on the beat, on the grid of the shortest note that starts in it), and a fingerstyle track gives the thumb (p) downstrokes on the bass strings and the fingers (i, m, a) upstrokes. The answer goes to the instrument as the notes' flags (realtime::flags, interface 3.1); the notes are otherwise left as they are.",
+      "tags": [
+        "perform",
+        "pendulum",
+        "flags"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/perform.rs:length",
+      "name": "length",
+      "type": "function",
+      "filePath": "src/perform.rs",
+      "summary": "A beat's duration in whole notes: its note value's share of a whole, plus half again per dot, times the tuplet's ratio.",
+      "tags": [
+        "perform",
+        "duration",
+        "rhythm"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/perform.rs:Slot",
+      "name": "Slot",
+      "type": "class",
+      "filePath": "src/perform.rs",
+      "summary": "Where a beat starts in its bar, and how long it lasts, in whole notes: the pendulum's grid is measured in these.",
+      "tags": [
+        "perform",
+        "rhythm",
+        "beat"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/perform.rs:Stroke",
+      "name": "Stroke",
+      "type": "class",
+      "filePath": "src/perform.rs",
+      "summary": "The notes the hand strikes at once: on one staff, in one visit of a bar, at one place in it (all voices) — the notes as indices into the track's, when it is struck in seconds, its place in its bar, its visit and staff.",
+      "tags": [
+        "perform",
+        "strokes",
+        "notes"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/perform.rs:pendulum",
+      "name": "pendulum",
+      "type": "function",
+      "filePath": "src/perform.rs",
+      "summary": "The pendulum through a track's strokes: each quarter note gets its own swing (where it starts, its grid, the direction it starts with), restarting down after a rest of a quarter or more, so short rests carry the hand on. Every stroke comes out with the direction the hand gives it.",
+      "tags": [
+        "perform",
+        "pendulum",
+        "algorithm"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/perform.rs:perform",
+      "name": "perform",
+      "type": "function",
+      "filePath": "src/perform.rs",
+      "summary": "The plugin's answer to the host (interface 3.1): every note of the track as it will be played — the stroke the score or Recommend kept when there is one, the pendulum's or the fingers' otherwise, plus RESTRIKE or GLIDE when the stroke lands on a still-ringing string or carries on from another. The instrument plays what the flags say.",
+      "tags": [
+        "perform",
+        "entry-point",
+        "flags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/recommend.rs",
+      "name": "recommend.rs",
+      "type": "file",
+      "filePath": "src/recommend.rs",
+      "summary": "Tools > Recommend Picking Directions… (mateusrdp/oxiguitar-picking#5): a stroke for every note of the caret's track, or of the selection, by a strategy the window offers (RecommendWindow in ui/picking.slint). The strategies, as guitar teaching defines them: alternate (strict down-up through every change of string — what the pendulum already plays), inside and outside picking (strict alternation whose changes of string are crossed from between or around the two strings, each phrase starting with the stroke that makes most of its changes), and fingerstyle (the thumb down on the bass strings, the fingers up). The strokes are kept per note in the song's data, and the track's picking is set to go with the strategy.",
+      "tags": [
+        "recommend",
+        "strategies",
+        "window"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/recommend.rs:Strategy",
+      "name": "Strategy",
+      "type": "class",
+      "filePath": "src/recommend.rs",
+      "summary": "A way of choosing strokes: Alternate, Inside, Outside or Fingerstyle. Every one, in the window's order, with its key for automation and its name in the window; the track's picking it goes with (Fingerstyle for fingerstyle, Plectrum for the rest).",
+      "tags": [
+        "recommend",
+        "strategies",
+        "enum"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/recommend.rs:stroke_of",
+      "name": "stroke_of",
+      "type": "function",
+      "filePath": "src/recommend.rs",
+      "summary": "A note's own stroke, from this plugin's data on it: \"down\" or \"up\", if the note holds one.",
+      "tags": [
+        "recommend",
+        "data",
+        "strokes"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/recommend.rs:played_stroke",
+      "name": "played_stroke",
+      "type": "function",
+      "filePath": "src/recommend.rs",
+      "summary": "The stroke this plugin kept on the note `played` was played from, in `beat`: the note's own stroke when it has one, else its beat's.",
+      "tags": [
+        "recommend",
+        "data",
+        "strokes"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/recommend.rs:Done",
+      "name": "Done",
+      "type": "class",
+      "filePath": "src/recommend.rs",
+      "summary": "What recommend did: how many notes got a stroke, and the tracks it worked on (from 0).",
+      "tags": [
+        "recommend",
+        "result"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/recommend.rs:recommend",
+      "name": "recommend",
+      "type": "function",
+      "filePath": "src/recommend.rs",
+      "summary": "Recommends strokes by a strategy for the caret's track, or only what the selection covers: the strokes chosen per note, kept in each note's data under this plugin's id (replacing what it kept there before), and the beat's pick stroke set when every note in it got the same one. What was done, as Done.",
+      "tags": [
+        "recommend",
+        "strategies",
+        "score"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/recommend.rs:apply",
+      "name": "apply",
+      "type": "function",
+      "filePath": "src/recommend.rs",
+      "summary": "Recommends and writes, as the window's OK does: the strokes as one change to the score (one step to undo), then each track's picking set to go with the strategy. The report the footer shows: how many notes on which tracks, by which strategy.",
+      "tags": [
+        "recommend",
+        "host",
+        "apply"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/recommend.rs:Choice",
+      "name": "Choice",
+      "type": "class",
+      "filePath": "src/recommend.rs",
+      "summary": "The window's choices while it is open: the strategy and whether only what is selected is recommended.",
+      "tags": [
+        "recommend",
+        "window",
+        "state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/recommend.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/recommend.rs",
+      "summary": "What the Recommend Picking Directions window shows for a choice: the four strategies, the chosen one's index, and whether only the selection is recommended.",
+      "tags": [
+        "recommend",
+        "window",
+        "properties"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/recommend.rs:RecommendTool",
+      "name": "RecommendTool",
+      "type": "class",
+      "filePath": "src/recommend.rs",
+      "summary": "The Tools > Recommend Picking Directions… tool: opens the window with its choices, hears the window's callbacks (the strategy chosen, the selection toggled), and on OK recommends and writes, reporting to the footer.",
+      "tags": [
+        "recommend",
+        "tools",
+        "window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/settings.rs",
+      "name": "settings.rs",
+      "type": "file",
+      "filePath": "src/settings.rs",
+      "summary": "How a track is picked, kept per track beside the score (the Track tab's section, under `oxiguitar.picking`): `{\"picking\": \"fingerstyle\"}`. Missing or unknown, it follows the track's instrument (Picking::for_program), so a track nobody set plays as its sound set was recorded: Fingerstyle for General MIDI 24 (nylon guitar) and 33 (fingered bass), Plectrum otherwise.",
+      "tags": [
+        "settings",
+        "picking",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Picking",
+      "name": "Picking",
+      "type": "class",
+      "filePath": "src/settings.rs",
+      "summary": "How a track's strings are struck: Plectrum (down and up strokes) or Fingerstyle (the thumb p down, the others i, m, a up). Every way, in the section's order, with its key in the settings and its name; and the way a program number is played (for_program).",
+      "tags": [
+        "settings",
+        "picking",
+        "enum"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:chosen",
+      "name": "chosen",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "The Picking a track's settings name, if they name one.",
+      "tags": [
+        "settings",
+        "picking",
+        "read"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:of_track",
+      "name": "of_track",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "The Picking a track is played with: what its settings name when they name one, else the way its instrument's program number is played.",
+      "tags": [
+        "settings",
+        "picking",
+        "instrument"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:forget",
+      "name": "forget",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "Takes this plugin's choice out of a track's settings, leaving whatever else they hold.",
+      "tags": [
+        "settings",
+        "picking",
+        "write"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:write",
+      "name": "write",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "Writes the Picking into a track's settings under this plugin's key, leaving whatever else they hold.",
+      "tags": [
+        "settings",
+        "picking",
+        "write"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "name": "ci.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Formatting, lint, tests and licence check: fmt, clippy and rustdoc, cargo test on six systems (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS, plus the MSRV 1.99), cargo-deny, and the Features page check, with apt-install.sh proving the .oxp installs into a real OxiGuitar. The final job, ci-success, passes only if every other job passed; branch rules require it before anything merges into develop or main.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "rust"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "pipeline:.github/workflows/docs.yml",
+      "name": "docs.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "The manual (docs/manual/), mdBook, on GitHub Pages: on pull requests that touch it, build it, so broken links and missing pages show up before the merge; on pushes to main that touch it, and by hand, build it and publish it to https://mateusrdp.github.io/oxiguitar-picking/.",
+      "tags": [
+        "docs",
+        "mdbook",
+        "github-pages"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/publish.yml",
+      "name": "publish.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories and winget when the maintainer publishes a release: oxiguitar-packages' reusable plugin-publish.yml workflow checks the release holds every file and sum, then sends the event. It needs the secrets PACKAGES_TOKEN and WINGET_TOKEN; without them nothing is sent and the run says so.",
+      "tags": [
+        "publish",
+        "github-actions",
+        "packages"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "name": "release.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases: oxiguitar-packages' reusable plugin-release.yml workflow runs build-oxp.sh on Linux (x86_64, ARM64), Windows (x86_64, ARM64) and macOS and makes a zip per target, a .deb and an .rpm (oxiguitar-picking), a per-user Windows installer, a macOS .pkg and SHA256SUMS. On pull requests and pushes to develop or main the files stay under the run as ~dev test builds; on a pushed v* tag a DRAFT release holds all of it, and publishing the draft starts publish.yml.",
+      "tags": [
+        "release",
+        "github-actions",
+        "packages"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:Cargo.toml",
+      "name": "Cargo.toml",
+      "type": "config",
+      "filePath": "Cargo.toml",
+      "summary": "The crate, oxiguitar-picking-plugin: an ordinary library for tests, and picking.oxp when built with `--features oxp --crate-type cdylib` (build-oxp.sh). Rust 1.99, GPL-3.0-or-later; the SDK (oxiguitar-plugin) and the test host (oxiguitar-plugin-test, oxiguitar-host) come from OxiGuitar's repository at tag v0.29.0, plugin interface 3.2; no other library — the picking hand is this code. Lints deny unsafe (export_plugin! allows it on its two attributes) and warn on missing docs; the release profile is thin LTO, one codegen unit, stripped symbols.",
+      "tags": [
+        "cargo",
+        "crate",
+        "dependencies"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:manifest.json",
+      "name": "manifest.json",
+      "type": "config",
+      "filePath": "manifest.json",
+      "summary": "The plugin's manifest, interface 3.2: id oxiguitar.picking, a performer (performs, performs_every_beat). The tools: the palette's six picking buttons (pickstroke-down, pickstroke-up, finger-p, finger-i, finger-m, finger-a, each with its where/on options and, for the fingers, strings), the hidden track tool (Plectrum, Fingerstyle or auto), Picking… with any of its fourteen knobs or the defaults, and Tools > Recommend Picking Directions… with a strategy. Three views (the Track tab's Picking section for fretted and fretless tracks, the settings window, the recommend window) and the picking-sound service (calibration) the MIDI plugin asks for.",
+      "tags": [
+        "manifest",
+        "plugin",
+        "interface"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:build-oxp.sh",
+      "name": "build-oxp.sh",
+      "type": "file",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system this runs on: dist/picking-VERSION-SYSTEM-ARCH.oxp, named the way OxiGuitar's plugins are. On macOS it builds both architectures and lipos them into one universal dylib; on Windows x86_64 and ARM64; on Linux the native target.",
+      "tags": [
+        "build",
+        "release",
+        "shell"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:build-oxp.sh:pack",
+      "name": "pack",
+      "type": "function",
+      "filePath": "build-oxp.sh",
+      "summary": "The .oxp file (mateusrdp/oxiguitar#347): an uncompressed tar archive holding manifest.json first, then the built dylib as the plugin's library, then ui/ — what OxiGuitar loads.",
+      "tags": [
+        "build",
+        "packaging",
+        "shell"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:build-oxp.sh:build",
+      "name": "build",
+      "type": "function",
+      "filePath": "build-oxp.sh",
+      "summary": "The release build itself: cargo rustc --locked --release --features oxp --crate-type cdylib, for one target or for the host's.",
+      "tags": [
+        "build",
+        "cargo",
+        "shell"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:clippy.toml",
+      "name": "clippy.toml",
+      "type": "config",
+      "filePath": "clippy.toml",
+      "summary": "Clippy's policy: the minimum supported Rust version (1.99, the one rustup gives), and unwrap, expect, panic and indexing-slicing allowed in tests.",
+      "tags": [
+        "clippy",
+        "lint",
+        "policy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:deny.toml",
+      "name": "deny.toml",
+      "type": "config",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny's policy: which licences may appear (every one compatible with GPL-3.0), no known security advisories, and crates only from known sources — checked over the six targets the plugin builds and ships for.",
+      "tags": [
+        "cargo-deny",
+        "licence",
+        "policy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "name": "rustfmt.toml",
+      "type": "config",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt's style for the whole repository — edition 2024, 100 columns, field-init shorthand — so every contributor and every CI formats the same.",
+      "tags": [
+        "rustfmt",
+        "style",
+        "policy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "README.md",
+      "summary": "What the plugin is: realistic picking for OxiGuitar — notes sound as the picking hand plays them, down or up, with a plectrum or the fingers. Part of OxiGuitar; links to the plugin developer guide in the core repository.",
+      "tags": [
+        "readme",
+        "docs"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "name": "CHANGELOG.md",
+      "type": "document",
+      "filePath": "CHANGELOG.md",
+      "summary": "Every version's changes, Keep a Changelog format: 0.4.0's inside and outside picking as guitar teachers mean them, the serde_json security fixes, and the earlier releases.",
+      "tags": [
+        "changelog",
+        "docs",
+        "releases"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "name": "CLAUDE.md",
+      "type": "document",
+      "filePath": "CLAUDE.md",
+      "summary": "The standing rules for agent sessions in this repository: read the prompt, work on a branch off develop, follow OxiGuitar's contributing guide and the project's START-HERE.md; this file only repeats the standing rules.",
+      "tags": [
+        "agents",
+        "rules",
+        "docs"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "name": "CONTRIBUTING.md",
+      "type": "document",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How to help: pull requests are welcome from anyone, reviewed by the maintainer; this repository is part of OxiGuitar and follows its contributing guide.",
+      "tags": [
+        "contributing",
+        "docs"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's front page: a string sounds different depending on how it's struck — a downstroke has more punch, a plectrum is brighter than a fingertip, and a pick hitting the same string twice has to come back over it first (the chug in a run of downstrokes). You choose per track, in the Track tab's Picking section, Plectrum or Fingerstyle; the plugin works out how each note is struck and the sound plugin plays it that way. What you write always wins, and the plugin puts the palette's pick-stroke and finger buttons there for you to write them.",
+      "tags": [
+        "manual",
+        "docs",
+        "front-page"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "name": "SUMMARY.md",
+      "type": "document",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The manual's table of contents: the front page and its chapters — how to use it, how it works, requirements and assumptions, installing, features and their tests, testing, credits.",
+      "tags": [
+        "manual",
+        "docs",
+        "toc"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "name": "use-cases.md",
+      "type": "document",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the plugin, step by step: choose how a track is picked in the Track tab's Picking section, write pick strokes and fingers from the palette, recommend picking directions with Tools → Recommend Picking Directions…, and tune the numbers in Plugins → Picking….",
+      "tags": [
+        "manual",
+        "docs",
+        "how-to"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "name": "how-it-works.md",
+      "type": "document",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The architecture in words: OxiGuitar asks the plugin about each track before a song plays or is exported, and the plugin gives the notes back marked with how each one is struck. With a plectrum the hand swings like a pendulum — down on each beat, on the grid of the shortest note that starts in the quarter, triplets keeping the alternation, a chord one stroke; fingerstyle gives the thumb down on the bass strings and the fingers up. Restrike and glide, and what the score writes always winning.",
+      "tags": [
+        "manual",
+        "docs",
+        "architecture"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "name": "requirements.md",
+      "type": "document",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What the plugin needs: OxiGuitar 0.26 or later (plugin interface 3.1), a sound plugin that plays how notes are struck (the MIDI plugin does; others play the notes as before), Windows, macOS or Linux. And its assumptions: the beat is a quarter note (in 6/8 and 12/8 the eighths still alternate), and one hand plays every voice of a track.",
+      "tags": [
+        "manual",
+        "docs",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "name": "install.md",
+      "type": "document",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "How to install the plugin: you need OxiGuitar first. From a release, each release has a zip for each system (Linux, Windows and macOS; Linux and Windows for x86_64 and ARM64), a .deb, an .rpm and a Flatpak for Linux, a per-user Windows setup, a macOS .pkg and a SHA256SUMS file to check the downloads against.",
+      "tags": [
+        "manual",
+        "docs",
+        "install"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "name": "features.md",
+      "type": "document",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Everything the plugin does and the tests that check it, one row per feature, with the tests named: Recommend Picking Directions and its window, a note's own stroke, the contract, automation, Plectrum or Fingerstyle per track, the palette's buttons, the plectrum's pendulum, fingerstyle, written marks winning, restrike and glide, and Plugins > Picking… . `python3 scripts/test-all.py` runs them and checks that every row names a test that exists.",
+      "tags": [
+        "manual",
+        "docs",
+        "features"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "name": "testing.md",
+      "type": "document",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to run every test of the repository with one command (python3 scripts/test-all.py), on your own machine, and anyone can run it; when something fails, it tells you how to report it.",
+      "tags": [
+        "manual",
+        "docs",
+        "testing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "name": "credits.md",
+      "type": "document",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "The people and projects the plugin stands on: OxiGuitar's plugin SDK (MIT OR Apache-2.0), which talks to OxiGuitar — the plugin's own code is the picking hand.",
+      "tags": [
+        "manual",
+        "docs",
+        "credits"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "name": "dependabot.yml",
+      "type": "config",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Weekly version updates for the Rust crates and the workflows' actions, as pull requests into develop: cargo and github-actions ecosystems, five open pull requests at a time.",
+      "tags": [
+        "dependabot",
+        "dependencies",
+        "config"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "name": "pull_request_template.md",
+      "type": "document",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed (one or two sentences, linking the issue or roadmap item), how to try it (commands or steps a tester can follow), and the checklist.",
+      "tags": [
+        "pull-requests",
+        "template",
+        "docs"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/design.md",
+      "name": "design.md",
+      "type": "document",
+      "filePath": "docs/design.md",
+      "summary": "The picking plugin's design (mateusrdp/oxiguitar#364): what Mateus decided (a plugin of its own for fretted and fretless tracks, the Track tab's Picking section, the palette's buttons moved out of the core, fingerstyle p down and i/m/a up, the sound carried in the notes' flags through interface 3.1), the calibration's knobs and the picking-sound service, the four-pass model in perform.rs (fingers, directions, restrike and glide, everything else left as it came), and Recommend Picking Directions (#5): the four strategies as guitar teaching defines them, strokes kept per note.",
+      "tags": [
+        "design",
+        "docs",
+        "decisions"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "name": "book.toml",
+      "type": "config",
+      "filePath": "docs/manual/book.toml",
+      "summary": "The manual's mdBook configuration: the Picking plugin manual, built with mdBook and published to GitHub Pages by .github/workflows/docs.yml; the pages land in docs/manual/book/, which git ignores.",
+      "tags": [
+        "mdbook",
+        "manual",
+        "config"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/contract.rs",
+      "name": "contract.rs",
+      "type": "file",
+      "filePath": "tests/contract.rs",
+      "summary": "The contract suite: builds this crate as an .oxp file and checks it through OxiGuitar's own plugin host, as the app would load it — the plugin keeps the contract, the host plays a track as it is picked (restrike and glide through the real host), and the calibration in settings.json reaches the instrument through the picking-sound service.",
+      "tags": [
+        "tests",
+        "contract",
+        "integration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:tests/suite.json",
+      "name": "suite.json",
+      "type": "config",
+      "filePath": "tests/suite.json",
+      "summary": "What scripts/test-all.py runs for this repository: the picking plugin (package oxiguitar-picking-plugin, library oxiguitar_picking_plugin), and the corpus stage — files through the core.",
+      "tags": [
+        "tests",
+        "suite",
+        "config"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/support/corpus.rs",
+      "name": "corpus.rs",
+      "type": "file",
+      "filePath": "tests/support/corpus.rs",
+      "summary": "The test corpus support, included with #[path]: finds the corpus (OXIGUITAR_CORPUS, or corpus/files/), walks it recursively, takes the files a test understands and skips the rest, checks every file even after one fails, and writes a report for the runner's summary. The same file is in every OxiGuitar repository.",
+      "tags": [
+        "tests",
+        "corpus",
+        "support"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:ui/picking.slint",
+      "name": "picking.slint",
+      "type": "file",
+      "filePath": "ui/picking.slint",
+      "summary": "The plugin's Slint UI: the Track tab's PickingSection (Fingerstyle or Plectrum, a combo box, no caption), the settings window PickingWindow (The hand and The sound's knobs, a slider each, Reset, Defaults, Apply and Cancel), and the RecommendWindow (the four strategies, Selected only, OK and Cancel). The plugin sets every property (src/section.rs, src/window.rs, src/recommend.rs) and hears the choices; a test checks the file compiles as OxiGuitar compiles it, with every property and callback the windows use.",
+      "tags": [
+        "ui",
+        "slint",
+        "window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
+      "tags": [
+        "testing",
+        "python",
+        "ci",
+        "corpus"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
+    },
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:downloaded",
+      "name": "downloaded",
+      "type": "function",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Bytes in apt's download folders, partial files included — what watched_apt measures to tell whether apt is still downloading or has stalled.",
+      "tags": [
+        "shell",
+        "apt",
+        "helper"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:mark",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:set",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:TrackTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:calibrate",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:recommend",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/calibration.rs",
+      "target": "class:src/calibration.rs:Unit",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/calibration.rs",
+      "target": "class:src/calibration.rs:Knob",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/calibration.rs",
+      "target": "class:src/calibration.rs:Calibration",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "class:src/window.rs:Calibrations",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "function:src/window.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "function:src/window.rs:change",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "class:src/window.rs:SettingsTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:PickingPlugin",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/marks.rs",
+      "target": "class:src/marks.rs:Mark",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/marks.rs",
+      "target": "class:src/marks.rs:MarkTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/marks.rs",
+      "target": "function:src/marks.rs:toggle",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:chosen",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:length",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "class:src/perform.rs:Slot",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "class:src/perform.rs:Stroke",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:pendulum",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:perform",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:Strategy",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:stroke_of",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:played_stroke",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:Done",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:recommend",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:apply",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:Choice",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:RecommendTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Picking",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:chosen",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:of_track",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:forget",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:write",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:pack",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:build",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:downloaded",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:mark",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:set",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:TrackTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:calibrate",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:recommend",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/calibration.rs",
+      "target": "class:src/calibration.rs:Unit",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/calibration.rs",
+      "target": "class:src/calibration.rs:Knob",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/calibration.rs",
+      "target": "class:src/calibration.rs:Calibration",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "class:src/window.rs:Calibrations",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "function:src/window.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "function:src/window.rs:change",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "class:src/window.rs:SettingsTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:PickingPlugin",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/marks.rs",
+      "target": "class:src/marks.rs:Mark",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/marks.rs",
+      "target": "class:src/marks.rs:MarkTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/marks.rs",
+      "target": "function:src/marks.rs:toggle",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:chosen",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:length",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "class:src/perform.rs:Slot",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "class:src/perform.rs:Stroke",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:pendulum",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:perform",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:Strategy",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:stroke_of",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:played_stroke",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:Done",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:recommend",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:apply",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:Choice",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "function:src/recommend.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "class:src/recommend.rs:RecommendTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Picking",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:chosen",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:of_track",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:forget",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:write",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/perform.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/recommend.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/calibration.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/window.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/automation.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/calibration.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/marks.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/perform.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/recommend.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/section.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/settings.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/window.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:tests/contract.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/perform.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/recommend.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:tests/contract.rs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:ui/picking.slint",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:ui/picking.slint",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/calibration.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/marks.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/window.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/automation.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/calibration.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/marks.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/perform.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/recommend.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/section.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/window.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "file:src/calibration.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "file:src/calibration.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "file:src/perform.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/recommend.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/window.rs",
+      "target": "file:src/calibration.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:picking-hand",
+      "name": "The Picking Hand",
+      "description": "How the strings are struck: the pendulum and fingerstyle model that gives every note its stroke, restrike and glide, the per-track choice kept beside the score, the palette's marks this plugin writes, the automation entry points that set them with options, and the knobs Plugins > Picking… tunes.",
+      "nodeIds": [
+        "file:src/perform.rs",
+        "file:src/settings.rs",
+        "file:src/marks.rs",
+        "file:src/automation.rs",
+        "file:src/calibration.rs"
+      ]
+    },
+    {
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "What OxiGuitar sees: PickingPlugin, the plugin loaded as picking.oxp — tools, the picking-sound service, the performer — with the manifest that declares the six palette buttons, the hidden track tool, the two windows and the service, and the Slint file the views are drawn from.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "config:manifest.json",
+        "file:ui/picking.slint"
+      ]
+    },
+    {
+      "id": "layer:track-tab-and-windows",
+      "name": "Track Tab and Windows",
+      "description": "What the player sees and chooses: the Track tab's Picking section (Fingerstyle or Plectrum), the settings window with the hand's and the sound's knobs, and Tools > Recommend Picking Directions… with its four strategies.",
+      "nodeIds": [
+        "file:src/section.rs",
+        "file:src/window.rs",
+        "file:src/recommend.rs"
+      ]
+    },
+    {
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "How the plugin is checked: the contract suite through OxiGuitar's own plugin host (the .oxp loads, a track is played as it is picked, the calibration reaches the instrument through the service), the corpus support shared with every OxiGuitar repository, the suite description, and the one command that runs every test.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "file:tests/support/corpus.rs",
+        "config:tests/suite.json",
+        "file:scripts/test-all.py"
+      ]
+    },
+    {
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "How picking.oxp is made and the crate is governed: build-oxp.sh packs the release file for the system it runs on (a universal one on macOS), and Cargo.toml, clippy.toml, deny.toml and rustfmt.toml set the dependencies, lint, licence and format policy.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml"
+      ]
+    },
+    {
+      "id": "layer:ci-pipelines",
+      "name": "CI and Releases",
+      "description": "What guards and ships the repository: CI (format, lint, tests on six systems, licences, and the .oxp proven into a real OxiGuitar), the manual on GitHub Pages, the release workflow that builds every target and the publish workflow that tells the package repositories, plus Dependabot and the apt-install helper CI uses.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/release.yml",
+        "config:.github/dependabot.yml",
+        "file:scripts/apt-install.sh"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Docs",
+      "description": "How the repository is run: what the plugin is (README), every version's changes (CHANGELOG), the standing rules for agent sessions (CLAUDE), how to contribute (CONTRIBUTING), the design decisions behind the picking hand, the calibration and the recommend strategies (design.md), and the pull request template.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CLAUDE.md",
+        "document:CONTRIBUTING.md",
+        "document:docs/design.md",
+        "document:.github/pull_request_template.md"
+      ]
+    },
+    {
+      "id": "layer:user-manual",
+      "name": "User Manual",
+      "description": "The mdBook manual on GitHub Pages: how to use the plugin, its architecture and strategies, requirements, installing, the features and their tests, testing, and credits.",
+      "nodeIds": [
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md",
+        "config:docs/manual/book.toml"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "What the Plugin Is",
+      "description": "oxiguitar-picking makes notes sound as the picking hand plays them: down or up, with a plectrum or the fingers. The plugin object (PickingPlugin in src/lib.rs) registers the palette's six picking buttons, the Track tab's Picking section, the settings window and Recommend Picking Directions…, implements the picking-sound service, and is itself the performer: OxiGuitar asks it how every note of a track is struck before a song plays or is exported.",
+      "nodeIds": [
+        "document:README.md",
+        "file:src/lib.rs",
+        "config:manifest.json"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Choosing How a Track Is Picked",
+      "description": "The Track tab's Picking section (src/section.rs, drawn by PickingSection in ui/picking.slint) offers one choice, Fingerstyle or Plectrum, for fretted and fretless tracks. The choice is kept per track beside the score under oxiguitar.picking (src/settings.rs); a track nobody set follows its instrument — Fingerstyle for General MIDI 24 (nylon guitar) and 33 (fingered bass), Plectrum otherwise — so a track plays as its sound set was recorded.",
+      "nodeIds": [
+        "file:src/section.rs",
+        "file:src/settings.rs",
+        "file:ui/picking.slint"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "The Plectrum's Pendulum",
+      "description": "With a plectrum the hand swings like a pendulum (src/perform.rs): down on each beat, up between beats, keeping moving through short rests. Each quarter note gets its own swing — the grid of the shortest note that starts in it, an eighth at the coarsest — so eighths alternate, a gallop goes down then down-up, quarter notes are all down, and triplets carry the alternation from the beat before. A chord is one stroke.",
+      "nodeIds": [
+        "file:src/perform.rs"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Fingerstyle",
+      "description": "With the fingers the thumb (p) plays downstrokes on the bass strings (the lower half when there are five or more) and the fingers (i, m, a) upstrokes on the treble ones, lowest first: one note takes i (or m after a lone i that still rings), a chord is shared out, and any more go to the thumb. The same direction on the same ringing string is percussive, onto another string smoother — for fingers by their direction as for a plectrum.",
+      "nodeIds": [
+        "file:src/perform.rs",
+        "file:src/settings.rs"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Written Marks Win",
+      "description": "What the score writes always wins: the timeline has already put pick strokes, brushes, tremolo and right-hand fingers in the notes' flags, and a stroke Recommend kept per note goes over its beat's. The palette's Downward and Upward Pickstroke and p, i, m and a buttons (src/marks.rs) write the score's own marks — a beat's pick_stroke, a note's right_finger — which every format keeps and the page draws; on the caret's beat or note, or on every selected one, one change, one step to undo.",
+      "nodeIds": [
+        "file:src/marks.rs",
+        "file:src/perform.rs",
+        "file:src/automation.rs"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Recommend Picking Directions",
+      "description": "Tools > Recommend Picking Directions… (src/recommend.rs) gives every note of the caret's track, or of the selection, a stroke by a strategy the window offers: alternate (the pendulum), inside and outside picking (strict alternation whose changes of string are crossed from between or around the two strings, each phrase starting with the stroke that makes most of its crossings), or fingerstyle. The strokes are kept per note in the song, the beat's is written when its notes agree, and the track's picking follows the strategy.",
+      "nodeIds": [
+        "file:src/recommend.rs",
+        "file:ui/picking.slint"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Calibration and the Picking-Sound Service",
+      "description": "Plugins > Picking… (src/window.rs) tunes the numbers the picking is most sensitive to — the hand's coarsest swing and ringing window, and how each kind of stroke sounds — kept in the plugin's settings (src/calibration.rs). The sound's keys are handed to the instrument through the picking-sound service, which the MIDI plugin asks for whenever it gets ready to play; a picking plugin missing, or an instrument without it, plays the same defaults.",
+      "nodeIds": [
+        "file:src/window.rs",
+        "file:src/calibration.rs",
+        "file:src/lib.rs"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "The Contract Through the Host",
+      "description": "The contract suite (tests/contract.rs) builds the crate as an .oxp file and checks it through OxiGuitar's own plugin host, as the app would load it: the plugin keeps the contract, the host plays a track as it is picked (restrike and glide through the real host), and the calibration in settings.json reaches the instrument through the service. scripts/test-all.py runs every test with one command, on anyone's machine.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "file:scripts/test-all.py",
+        "config:tests/suite.json"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "The Design Decisions",
+      "description": "docs/design.md holds what Mateus decided: a plugin of its own for picked instruments (not bowed), the Track tab's section, the palette's buttons moved out of the core, fingerstyle p down and i/m/a up, the sound carried in the notes' flags through interface 3.1, the calibration's knobs and the service, the four-pass model in perform.rs, and the recommend strategies as guitar teaching defines them (Mateus, 8 Dec 2026).",
+      "nodeIds": [
+        "document:docs/design.md",
+        "file:src/perform.rs",
+        "file:src/recommend.rs"
+      ]
+    },
+    {
+      "order": 10,
+      "title": "How It Ships",
+      "description": "build-oxp.sh packs picking.oxp for the system it runs on (a universal one on macOS); the release workflow builds every target and makes the packages, and on a published release the publish workflow tells the package repositories and winget. CI guards every pull request: format, lint, tests on six systems, licences, and the .oxp proven into a real OxiGuitar by apt-install.sh.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/ci.yml"
+      ]
+    }
+  ]
+}
