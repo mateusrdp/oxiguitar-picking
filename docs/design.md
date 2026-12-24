@@ -8,7 +8,7 @@ mateusrdp/oxiguitar#364. How the picking hand strikes the strings, decided per n
 - The Track tab's section **Picking**: Fingerstyle or Plectrum. A track nobody set follows its instrument: Fingerstyle for General MIDI 24 (nylon guitar) and 33 (fingered bass), Plectrum otherwise.
 - The palette's Upward and Downward Pickstroke and the fingers p, i, m, a are this plugin's buttons, one per finger, moved out of the core (the core keeps holding, reading, writing and drawing the marks, its Note tab and Shift + D, Shift + U).
 - Fingerstyle: p is a downstroke, i, m, a upstrokes. The same direction on the same ringing string is percussive, onto another string smoother, for fingers by their direction as for a plectrum.
-- The sound is the instrument's (the MIDI plugin's `src/pluck.rs`): interface 3.1 carries each note's stroke in its flags; oxiguitar-eq and oxiguitar-nam need nothing.
+- The sound is the instrument's (the MIDI plugin's `src/pluck.rs`): the interface carries each note's stroke in its flags; oxiguitar-eq and oxiguitar-nam need nothing.
 
 ## The interface it needs (3.1)
 

@@ -4,7 +4,7 @@
 //! How the picking hand plays a track (docs/design.md): which way each
 //! note is struck, with which finger, and whether the stroke lands on a
 //! ringing string or carries on from another. The answer goes to the
-//! instrument as the notes' flags (`realtime::flags`, interface 3.1); the
+//! instrument as the notes' flags (`realtime::flags`); the
 //! notes are otherwise left as they are.
 //!
 //! What the score writes always wins (the timeline has already put it in
