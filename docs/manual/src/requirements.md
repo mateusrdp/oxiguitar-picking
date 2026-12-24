@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- OxiGuitar 0.29 or later (plugin interface 3.3). See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/).
+- OxiGuitar 1.0 or later. See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/).
 - A sound plugin that plays how notes are struck. The MIDI plugin does this; others play the notes as before.
 - Windows, macOS or Linux.
 

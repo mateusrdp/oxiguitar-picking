@@ -15,7 +15,7 @@ Linux. The plugin developer guide lives in the
 - **Plugins → Picking…**: the numbers it is most sensitive to, tuned by ear and kept in `settings.json`.
 - **Automation**: other plugins and OxiGuitar's command line run the same tools with options, without a window: strokes and fingers on the beats and strings they name, a track's picking (a `track` tool in no menu), the knobs.
 
-It needs OxiGuitar 0.29 or later (plugin interface 3.3) and a sound plugin that plays how notes are struck, such as [the MIDI plugin](https://github.com/mateusrdp/oxiguitar-midi). The manual is at <https://mateusrdp.github.io/oxiguitar-picking/>, and `docs/design.md` has the decisions.
+It needs OxiGuitar 1.0 or later and a sound plugin that plays how notes are struck, such as [the MIDI plugin](https://github.com/mateusrdp/oxiguitar-midi). The manual is at <https://mateusrdp.github.io/oxiguitar-picking/>, and `docs/design.md` has the decisions.
 
 ## Testing
 
