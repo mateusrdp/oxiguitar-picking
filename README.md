@@ -17,6 +17,10 @@ Linux. The plugin developer guide lives in the
 
 It needs OxiGuitar 1.0 or later and a sound plugin that plays how notes are struck, such as [the MIDI plugin](https://github.com/mateusrdp/oxiguitar-midi). The manual is at <https://mateusrdp.github.io/oxiguitar-picking/>, and `docs/design.md` has the decisions.
 
+## Install
+
+The [manual's install page](https://mateusrdp.github.io/oxiguitar-picking/install.html) says how to install it on each system. On macOS, Homebrew installs it too, from [our tap](https://github.com/mateusrdp/homebrew-oxiguitar): `brew install --cask oxiguitar-picking`.
+
 ## Testing
 
 Every test, with one command (`--corpus DIR` adds your own files):
